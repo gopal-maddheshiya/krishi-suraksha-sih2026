@@ -104,6 +104,7 @@ export const DEMO_EXPERT_QUEUE: CropObservationEntity[] = [
     reported_by: 'farmer_ramesh_solapur',
     observed_at: new Date(Date.now() - 3600000 * 2).toISOString(),
     created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
+    updated_at: new Date(Date.now() - 3600000 * 2).toISOString(),
     priority: 'high',
     status: 'pending_expert',
     description: 'टमाटर की निचली पत्तियों पर भूरे गोल छल्ले व झुलसा रोग (Alternaria solani suspected)',
@@ -153,7 +154,8 @@ export const DEMO_EXPERT_QUEUE: CropObservationEntity[] = [
     reported_by: 'farmer_suresh_nashik',
     observed_at: new Date(Date.now() - 3600000 * 6).toISOString(),
     created_at: new Date(Date.now() - 3600000 * 6).toISOString(),
-    priority: 'medium',
+    updated_at: new Date(Date.now() - 3600000 * 6).toISOString(),
+    priority: 'normal',
     status: 'pending_expert',
     description: 'कपास की पत्तियों पर पीलापन व कर्लिंग (Suspected Whitefly attack)',
     images: [{

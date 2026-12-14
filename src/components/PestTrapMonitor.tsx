@@ -11,41 +11,57 @@ const DEMO_IOT_TRAPS: PestTrap[] = [
     id: 'trap_iot_01',
     trap_id: 'TRAP-MH-IOT-04',
     location_name: 'Solapur Plot 2 (Plot B)',
+    latitude: 17.6599,
+    longitude: 75.9064,
     pest_type: 'Cotton Pink Bollworm (गुलाबी सुंडी)',
     count: 42,
     crop_type: 'Cotton (कपास)',
     risk_level: 'high',
     observation_date: new Date().toISOString().split('T')[0],
+    notes: 'ETL threshold exceeded (>25 moths/trap). Immediate pheromone trap inspection advised.',
+    created_at: new Date().toISOString(),
   },
   {
     id: 'trap_iot_02',
     trap_id: 'TRAP-MH-IOT-07',
     location_name: 'Nashik Grape Vineyard North',
+    latitude: 20.0059,
+    longitude: 73.7898,
     pest_type: 'Thrips & Yellow Mites (थ्रिप्स व माइट्स)',
     count: 18,
     crop_type: 'Grapes (अंगूर)',
     risk_level: 'moderate',
     observation_date: new Date().toISOString().split('T')[0],
+    notes: 'Approaching warning threshold; install blue sticky traps.',
+    created_at: new Date().toISOString(),
   },
   {
     id: 'trap_iot_03',
     trap_id: 'TRAP-MH-IOT-12',
     location_name: 'Pune Vegetable Cluster East',
+    latitude: 18.5204,
+    longitude: 73.8567,
     pest_type: 'Tomato Pinworm (Tuta absoluta)',
     count: 7,
     crop_type: 'Tomato (टमाटर)',
     risk_level: 'low',
     observation_date: new Date().toISOString().split('T')[0],
+    notes: 'Pest activity within safe baseline.',
+    created_at: new Date().toISOString(),
   },
   {
     id: 'trap_iot_04',
     trap_id: 'TRAP-PB-IOT-02',
     location_name: 'Ludhiana Rice Paddy Central',
+    latitude: 30.901,
+    longitude: 75.8573,
     pest_type: 'Brown Plant Hopper (भूरा फुदका)',
     count: 24,
     crop_type: 'Rice (धान)',
     risk_level: 'moderate',
     observation_date: new Date().toISOString().split('T')[0],
+    notes: 'Monitor lower rice stems after warm humid evenings.',
+    created_at: new Date().toISOString(),
   },
 ];
 
@@ -87,19 +103,35 @@ export default function PestTrapMonitor() {
     let risk = 'low';
     if (count > 40) risk = 'high';
     else if (count > 15) risk = 'moderate';
-    await supabase.from('pest_traps').insert({
+    const newTrap: PestTrap = {
+      id: `trap_${Date.now()}`,
       trap_id: form.trap_id,
       location_name: form.location_name,
+      latitude: null,
+      longitude: null,
       pest_type: form.pest_type,
       count,
       crop_type: form.crop_type,
       risk_level: risk,
       observation_date: new Date().toISOString().split('T')[0],
-    });
+      notes: null,
+      created_at: new Date().toISOString(),
+    };
+    try {
+      await supabase.from('pest_traps').insert({
+        trap_id: form.trap_id,
+        location_name: form.location_name,
+        pest_type: form.pest_type,
+        count,
+        crop_type: form.crop_type,
+        risk_level: risk,
+        observation_date: newTrap.observation_date,
+      });
+    } catch {}
+    setData((prev) => [newTrap, ...prev]);
     setSubmitting(false);
     setShowForm(false);
     setForm({ trap_id: '', location_name: '', pest_type: '', count: '', crop_type: '' });
-    fetchData();
   };
 
   const filtered = data.filter((d) => {

@@ -277,8 +277,14 @@ export default function ExpertValidationPanel() {
 
       {/* FULL EXPERT REVIEW MODAL */}
       {selectedObs && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[92vh]">
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-150"
+          onClick={() => setSelectedObs(null)}
+        >
+          <div
+            className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[92vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             {/* Modal Header */}
             <div className="bg-indigo-900 text-white p-4 sm:p-5 flex items-center justify-between flex-shrink-0">
@@ -303,7 +309,7 @@ export default function ExpertValidationPanel() {
             </div>
 
             {/* Modal Body: 2 Columns */}
-            <div className="p-5 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
               
               {/* Left Column: Image Viewer & Weather Context */}
               <div className="lg:col-span-5 space-y-4">

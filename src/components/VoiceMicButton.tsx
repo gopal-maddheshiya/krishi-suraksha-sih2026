@@ -219,7 +219,7 @@ export default function VoiceMicButton({
         aria-label={defaultTitle}
       >
         {isListening ? (
-          <MicOff style={{ width: iconSize, height: iconSize }} className="animate-spin duration-1000" />
+          <MicOff style={{ width: iconSize, height: iconSize }} className="animate-pulse" />
         ) : (
           <Mic style={{ width: iconSize, height: iconSize }} className="stroke-[2.2]" />
         )}

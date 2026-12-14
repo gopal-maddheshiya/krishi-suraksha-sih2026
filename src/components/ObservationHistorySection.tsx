@@ -30,7 +30,7 @@ export default function ObservationHistorySection({
     if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:') || path.startsWith('/')) {
       return path;
     }
-    return `https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=800&auto=format&fit=crop&q=80`;
+    return '/images/sample-cotton.jpg';
   };
 
   const loadHistory = async () => {
@@ -71,12 +71,12 @@ export default function ObservationHistorySection({
   });
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200 max-w-6xl mx-auto py-2">
+    <div className="space-y-5 animate-in fade-in duration-200 max-w-[1320px] mx-auto py-2">
 
       {/* Header (light) */}
-      <div className="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="premium-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/[0.09] text-emerald-700 ring-1 ring-emerald-600/15 flex items-center justify-center flex-shrink-0">
             <History className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
@@ -124,8 +124,8 @@ export default function ObservationHistorySection({
               onClick={() => setFilterCrop(crop)}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
                 filterCrop === crop
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-white text-stone-700 hover:bg-stone-50 border border-stone-200'
+                  ? 'bg-gradient-to-r from-emerald-800 to-teal-800 text-white shadow-xs'
+                  : 'bg-white text-stone-700 hover:bg-stone-50 ring-1 ring-stone-900/[0.08]'
               }`}
             >
               {crop === 'all' ? (lang === 'hi' ? 'सभी' : lang === 'mr' ? 'सर्व' : 'All') : getLocalizedCropName(crop, lang)}
@@ -172,12 +172,19 @@ export default function ObservationHistorySection({
               <button
                 key={obs.id}
                 onClick={() => setSelectedObs(obs)}
-                className="bg-white rounded-2xl overflow-hidden border border-stone-200 hover:border-emerald-300 shadow-sm hover:shadow-md transition-all text-left flex flex-col group"
+                className="premium-card-interactive rounded-2xl overflow-hidden text-left flex flex-col group"
               >
                 <div className="relative h-36 bg-stone-100 overflow-hidden">
                   <img
                     src={img}
                     alt={cropName}
+                    onError={(e) => {
+                      const imgEl = e.currentTarget as HTMLImageElement;
+                      if (!imgEl.dataset.fallbackApplied) {
+                        imgEl.dataset.fallbackApplied = '1';
+                        imgEl.src = '/images/sample-cotton.jpg';
+                      }
+                    }}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
@@ -222,8 +229,14 @@ export default function ObservationHistorySection({
 
       {/* Modal Dialog for Selected Observation */}
       {selectedObs && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setSelectedObs(null)}
+        >
+          <div
+            className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-4 border-b border-stone-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -248,7 +261,7 @@ export default function ObservationHistorySection({
               </button>
             </div>
 
-            <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+            <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 space-y-3">
               <div className="flex flex-col sm:flex-row gap-3 items-start">
                 <img
                   src={getObsImageUrl(selectedObs.images?.[0]?.storage_path)}

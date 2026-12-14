@@ -157,7 +157,7 @@ export default function LeafletMapView({
     const popupContent = `
       <div style="padding: 6px; font-family: system-ui, -apple-system, sans-serif; min-width: 220px;">
         <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e7e5e4; padding-bottom: 4px;">
-          <span style="font-size: 11px; font-weight: 800; color: #065f46; display: flex; items-center; gap: 4px;">
+          <span style="font-size: 11px; font-weight: 800; color: #065f46; display: flex; align-items: center; gap: 4px;">
             📍 आपका वर्तमान स्थान
           </span>
           <span style="font-size: 9px; font-weight: 800; background: #d1fae5; color: #065f46; padding: 2px 5px; border-radius: 6px;">
@@ -349,7 +349,7 @@ export default function LeafletMapView({
   };
 
   return (
-    <div className={`relative w-full h-full min-h-[380px] rounded-3xl overflow-hidden border border-stone-200/90 shadow-sm ${className}`}>
+    <div className={`relative w-full h-full min-h-[320px] rounded-2xl overflow-hidden border border-stone-200/90 shadow-sm ${className}`}>
       <style>{`
         .leaflet-control-attribution {
           display: none !important;
@@ -357,7 +357,7 @@ export default function LeafletMapView({
       `}</style>
 
       {/* Map DOM Container */}
-      <div ref={mapContainerRef} className="w-full h-full min-h-[380px] z-0" />
+      <div ref={mapContainerRef} className="w-full h-full min-h-[320px] z-0" />
 
       {/* Floating Active Route Banner (OSRM) */}
       {activeRoute && (

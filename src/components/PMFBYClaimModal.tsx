@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   ShieldCheck, X, PhoneCall, AlertTriangle, CheckCircle2, 
   FileText, Clock, Building2, HelpCircle, ExternalLink 
@@ -15,6 +15,15 @@ interface PMFBYClaimModalProps {
 export default function PMFBYClaimModal({ isOpen, onClose, cropName = 'फसल', diagnosedIssue = 'गंभीर रोग प्रकोप' }: PMFBYClaimModalProps) {
   const { lang } = useLang();
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -44,11 +53,13 @@ export default function PMFBYClaimModal({ isOpen, onClose, cropName = 'फसल
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-xl bg-white rounded-3xl border border-stone-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
+        className="w-full max-w-xl bg-white rounded-3xl ring-1 ring-black/10 shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Strip with Government Shield Styling */}
@@ -83,14 +94,14 @@ export default function PMFBYClaimModal({ isOpen, onClose, cropName = 'फसल
         </div>
 
         {/* Severe Damage Alert Context Bar */}
-        <div className="p-3 bg-amber-50 border-b border-amber-200/80 flex items-center justify-between gap-2 text-xs text-amber-950 font-medium">
+        <div className="p-3 bg-amber-50/80 border-b border-amber-600/15 flex items-center justify-between gap-2 text-xs text-amber-950 font-medium">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />
             <span>
               <strong>{cropName}</strong> में <strong>{diagnosedIssue}</strong> का गंभीर प्रकोप दर्ज हुआ है।
             </span>
           </div>
-          <span className="text-[10px] font-black uppercase text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded">
+          <span className="text-[10px] font-black uppercase text-rose-800 bg-rose-500/10 ring-1 ring-rose-600/15 px-2 py-0.5 rounded">
             Severe Loss (&gt;50%)
           </span>
         </div>
@@ -99,7 +110,7 @@ export default function PMFBYClaimModal({ isOpen, onClose, cropName = 'फसल
         <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
           <div className="space-y-3">
             {steps.map((s) => (
-              <div key={s.step} className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start gap-3">
+              <div key={s.step} className="p-3.5 rounded-2xl bg-stone-50/75 ring-1 ring-stone-900/[0.06] flex items-start gap-3">
                 <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-900 font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
                   {s.step}
                 </div>
@@ -116,7 +127,7 @@ export default function PMFBYClaimModal({ isOpen, onClose, cropName = 'फसल
           </div>
 
           {/* Time Critical Warning */}
-          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs space-y-1">
+          <div className="p-3.5 rounded-2xl bg-rose-50/80 ring-1 ring-rose-600/15 text-rose-950 text-xs space-y-1">
             <div className="font-black flex items-center gap-1.5 text-rose-900">
               <Clock className="w-4 h-4 text-rose-600" />
               <span>{lang === 'hi' ? 'समय सीमा का विशेष ध्यान रखें:' : 'Strict Time Deadline:'}</span>

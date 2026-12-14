@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { 
-  Sprout, Globe, MapPin, Navigation, Check, ChevronRight, 
+import {
+  Sprout, Globe, MapPin, Navigation, Check, ChevronRight,
   ArrowLeft, Sparkles, Loader2, Leaf, ShieldCheck, Sun,
   Phone, Lock, User, KeyRound, LogIn, AlertCircle, UserPlus
 } from 'lucide-react';
@@ -244,11 +244,11 @@ export default function FarmerOnboardingModal({ isOpen, onComplete }: FarmerOnbo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh]">
-        
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-lg rounded-3xl shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] ring-1 ring-black/10 overflow-hidden flex flex-col max-h-[92vh]">
+
         {/* Modal Top Header */}
-        <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-emerald-950 text-white p-5 sm:p-6 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#08241c] via-[#0c352a] to-[#0a2921] text-white p-5 sm:p-6 flex items-center justify-between border-b border-emerald-400/15">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white border border-white/20">
               <Leaf className="w-5 h-5 stroke-[2.2]" />
@@ -269,28 +269,27 @@ export default function FarmerOnboardingModal({ isOpen, onComplete }: FarmerOnbo
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
+        <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1 space-y-5">
 
           {/* ================================================================= */}
           {/* STEP 1: AUTHENTICATION (SIGN UP VS LOGIN TABS + GOOGLE SIGN-IN)   */}
           {/* ================================================================= */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              
+
               {/* Tab Selector: Sign Up vs Login */}
               {authSubView !== 'forgot_password' && (
-                <div className="grid grid-cols-2 p-1 rounded-2xl bg-stone-100 border border-stone-200 text-xs font-bold mb-3">
+                <div className="grid grid-cols-2 p-1 rounded-2xl bg-stone-900/[0.04] ring-1 ring-stone-900/[0.06] text-xs font-bold mb-3">
                   <button
                     type="button"
                     onClick={() => {
                       setAuthError(null);
                       setAuthSubView('signup');
                     }}
-                    className={`py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
-                      authSubView === 'signup'
-                        ? 'bg-white text-emerald-900 shadow-sm border border-stone-200'
+                    className={`py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${authSubView === 'signup'
+                        ? 'bg-white text-emerald-900 shadow-xs ring-1 ring-stone-900/[0.06]'
                         : 'text-stone-600 hover:text-stone-900'
-                    }`}
+                      }`}
                   >
                     <UserPlus className="w-3.5 h-3.5" />
                     <span>{lang === 'hi' ? 'नया खाता बनाएं' : 'Create Account'}</span>
@@ -302,11 +301,10 @@ export default function FarmerOnboardingModal({ isOpen, onComplete }: FarmerOnbo
                       setAuthError(null);
                       setAuthSubView('login');
                     }}
-                    className={`py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
-                      authSubView === 'login'
-                        ? 'bg-white text-emerald-900 shadow-sm border border-stone-200'
+                    className={`py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${authSubView === 'login'
+                        ? 'bg-white text-emerald-900 shadow-xs ring-1 ring-stone-900/[0.06]'
                         : 'text-stone-600 hover:text-stone-900'
-                    }`}
+                      }`}
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span>{lang === 'hi' ? 'लॉगिन करें' : 'Login'}</span>

@@ -20,40 +20,43 @@ export default function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="bg-white/95 backdrop-blur-xl border-t border-stone-200/90 mt-14 pb-24 md:pb-8 shadow-xs relative z-10">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-8">
+    <footer className="bg-gradient-to-b from-[#07211a] via-[#061c16] to-[#04120e] text-white border-t border-emerald-400/20 mt-16 pb-28 lg:pb-10 relative z-10 overflow-hidden">
+      {/* Subtle Top Specular Glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent pointer-events-none" />
+
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 relative">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-10">
           
           {/* 1. Brand & Mission Statement (4 Columns) */}
-          <div className="lg:col-span-4 space-y-3">
+          <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-800/15">
-                <Leaf className="w-5 h-5 stroke-[2.4]" />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 ring-1 ring-white/25 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_10px_rgba(16,185,129,0.3)]">
+                <Leaf className="w-4.5 h-4.5 text-stone-950 stroke-[2.5]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 leading-none">
-                  <span className="font-black text-lg text-stone-900">
+                  <span className="font-extrabold text-lg text-white tracking-tight">
                     KisanSarthi
                   </span>
-                  <span className="bg-emerald-800 text-emerald-100 text-[10px] font-black uppercase px-1.5 py-0.5 rounded-md tracking-wider">
+                  <span className="text-emerald-300 text-xs font-black uppercase tracking-wider">
                     AI
                   </span>
                 </div>
-                <div className="text-[11px] text-emerald-700 font-bold tracking-wide mt-1">
+                <div className="text-[11px] text-emerald-300/80 font-semibold tracking-wide mt-0.5">
                   {lang === 'hi' ? 'भारतीय कृषि सुरक्षा एवं रोग प्रबंधन' : 'National Crop Protection System'}
                 </div>
               </div>
             </div>
             
-            <p className="text-xs text-stone-600 leading-relaxed font-medium">
+            <p className="text-xs text-stone-300/90 leading-relaxed font-medium max-w-sm">
               {lang === 'hi' 
                 ? 'किसानों और कृषि वैज्ञानिकों को सटीक रोग पहचान, मौसम पूर्वानुमान और ICAR प्रमाणित मार्गदर्शन प्रदान करने वाला आधुनिक डिजिटल मंच।'
                 : 'Empowering Indian farmers and agronomists with instant disease diagnosis, microclimate advisories, and certified ICAR prescriptions.'}
             </p>
 
             <div className="flex items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-bold shadow-2xs">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-200 ring-1 ring-emerald-400/25 text-[11px] font-bold">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
                 <span>ICAR Standard Aligned</span>
               </span>
             </div>
@@ -61,38 +64,41 @@ export default function Footer({ onNavigate }: FooterProps) {
 
           {/* 2. Quick Navigation Links (3 Columns) */}
           <div className="lg:col-span-3">
-            <h3 className="font-black text-xs text-stone-900 uppercase tracking-wider mb-3.5 pb-1 border-b border-stone-100">
+            <h3 className="font-bold text-[11px] text-emerald-300/80 uppercase tracking-wider mb-3.5 pb-2 border-b border-white/[0.08]">
               {t('footer_quick_links')}
             </h3>
-            <ul className="grid grid-cols-2 gap-2 text-xs font-semibold">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs font-medium">
               {navigationLinks.map((item) => (
                 <li key={item.key}>
                   <button
+                    type="button"
                     onClick={() => onNavigate?.(item.section)}
-                    className="text-stone-600 hover:text-emerald-800 transition-colors text-left flex items-center gap-1 py-1 hover:translate-x-0.5 duration-150"
+                    className="text-stone-300 hover:text-emerald-200 transition-colors text-left py-1 flex items-center gap-1.5 group"
                   >
-                    <span>• {item.label}</span>
+                    <span className="w-1 h-1 rounded-full bg-emerald-400/50 group-hover:bg-emerald-300 transition-colors" />
+                    <span>{item.label}</span>
                   </button>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* 3. Multi-Language Switcher (3 Columns) */}
+          {/* 3. Multi-Language Switcher (3 Columns — Clean Hairline Pills) */}
           <div className="lg:col-span-3">
-            <h3 className="font-black text-xs text-stone-900 uppercase tracking-wider mb-3.5 pb-1 border-b border-stone-100 flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-emerald-700" />
+            <h3 className="font-bold text-[11px] text-emerald-300/80 uppercase tracking-wider mb-3.5 pb-2 border-b border-white/[0.08] flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-emerald-300" />
               <span>{lang === 'hi' ? 'भाषा चुनें (Languages)' : 'Select Language'}</span>
             </h3>
             <div className="grid grid-cols-2 gap-1.5 text-xs">
               {languages.map((l) => (
                 <button
                   key={l.code}
+                  type="button"
                   onClick={() => setLang(l.code as LanguageCode)}
-                  className={`text-left px-2.5 py-1.5 rounded-xl border transition-all text-xs font-bold ${
+                  className={`text-left px-2.5 py-1.5 rounded-lg transition-all text-xs font-semibold ${
                     lang === l.code
-                      ? 'text-emerald-950 font-black bg-emerald-100/90 border-emerald-300 shadow-2xs'
-                      : 'text-stone-600 bg-stone-50/60 border-stone-200/80 hover:bg-stone-100 hover:text-stone-900'
+                      ? 'text-white font-bold bg-emerald-400/20 ring-1 ring-emerald-300/40'
+                      : 'text-stone-300/85 hover:bg-white/[0.07] hover:text-white'
                   }`}
                 >
                   {l.nativeName}
@@ -101,32 +107,43 @@ export default function Footer({ onNavigate }: FooterProps) {
             </div>
           </div>
 
-          {/* 4. Farmer Helpline & Support (2 Columns) */}
-          <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-black text-xs text-stone-900 uppercase tracking-wider mb-3.5 pb-1 border-b border-stone-100 flex items-center gap-1.5">
-              <HeartHandshake className="w-3.5 h-3.5 text-emerald-700" />
+          {/* 4. Farmer Helpline & Support (2 Columns — Open Hairline List) */}
+          <div className="lg:col-span-2">
+            <h3 className="font-bold text-[11px] text-emerald-300/80 uppercase tracking-wider mb-3.5 pb-2 border-b border-white/[0.08] flex items-center gap-1.5">
+              <HeartHandshake className="w-3.5 h-3.5 text-emerald-300" />
               <span>{lang === 'hi' ? 'किसान सहायता' : 'Helpline'}</span>
             </h3>
             
-            <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 shadow-2xs space-y-0.5">
+            <div className="divide-y divide-white/[0.08] text-xs">
+              <div className="pb-2.5 space-y-0.5">
                 <span className="text-[10px] uppercase font-bold text-stone-400 block">Kisan Call Center</span>
                 <a 
                   href="tel:18001801551" 
-                  className="font-black text-emerald-900 hover:text-emerald-700 flex items-center gap-1.5 text-xs"
+                  className="font-black text-emerald-200 hover:text-white flex items-center gap-1.5 text-sm transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-emerald-700" />
+                  <Phone className="w-3.5 h-3.5 text-emerald-300" />
                   <span>1800-180-1551</span>
                 </a>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 shadow-2xs space-y-0.5">
+              <div className="py-2.5 space-y-0.5">
+                <span className="text-[10px] uppercase font-bold text-stone-400 block">PMFBY Crop Claim</span>
+                <a 
+                  href="tel:14447" 
+                  className="font-bold text-amber-200 hover:text-white flex items-center gap-1.5 text-xs transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
+                  <span>14447 (Toll-Free)</span>
+                </a>
+              </div>
+
+              <div className="pt-2.5 space-y-0.5">
                 <span className="text-[10px] uppercase font-bold text-stone-400 block">Technical Support</span>
                 <a 
                   href="mailto:support@crophealth.gov.in" 
-                  className="font-bold text-stone-700 hover:text-emerald-800 flex items-center gap-1.5 text-[11px] truncate"
+                  className="font-medium text-stone-300 hover:text-emerald-200 flex items-center gap-1.5 text-[11px] truncate transition-colors"
                 >
-                  <Mail className="w-3 h-3 text-emerald-700 flex-shrink-0" />
+                  <Mail className="w-3 h-3 text-emerald-300 flex-shrink-0" />
                   <span className="truncate">support@crophealth.gov.in</span>
                 </a>
               </div>
@@ -136,12 +153,12 @@ export default function Footer({ onNavigate }: FooterProps) {
         </div>
 
         {/* Bottom Legal & Disclaimer Strip */}
-        <div className="pt-6 border-t border-stone-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 font-medium">
-          <div>
+        <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-400 font-medium">
+          <div className="text-stone-300">
             © {new Date().getFullYear()} KisanSarthi AI · {lang === 'hi' ? 'भारतीय कृषि सुरक्षा प्रणाली' : 'Indian Agricultural Protection System'}
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-stone-600 bg-stone-100/70 px-3 py-1 rounded-full border border-stone-200/80 shadow-2xs">
-            <Info className="w-3.5 h-3.5 text-stone-500 flex-shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] text-stone-400">
+            <Info className="w-3.5 h-3.5 text-emerald-400/80 flex-shrink-0" />
             <span>{lang === 'hi' ? 'AI जांच प्रारंभिक है। रासायनिक उपचार के लिए KVK वैज्ञानिकों से परामर्श लें।' : 'AI diagnosis is preliminary. Follow ICAR & KVK guidelines for chemical treatment.'}</span>
           </div>
         </div>

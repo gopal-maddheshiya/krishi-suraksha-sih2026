@@ -234,7 +234,7 @@ export class SurveillanceService {
         else groups[key].preliminaryReports += 1;
       }
 
-      const list = Object.values(groups).map((g) => {
+      const list: AreaSurveillanceSummary[] = Object.values(groups).map((g) => {
         if (g.totalReports < SURVEILLANCE_CONFIG.MIN_AREA_REPORTS_THRESHOLD) {
           return {
             ...g,
@@ -242,13 +242,16 @@ export class SurveillanceService {
             verifiedReports: 0,
             preliminaryReports: 0,
             rejectedReports: 0,
-            activityLevel: 'insufficient_data',
-            trend: 'insufficient_data',
+            activityLevel: 'insufficient_data' as SurveillanceActivityLevel,
+            trend: 'insufficient_data' as const,
             privacyProtected: true,
           };
         }
-        g.activityLevel = g.verifiedReports >= 5 ? 'high' : g.verifiedReports >= 2 ? 'moderate' : 'low';
-        return g;
+        const activityLevel: SurveillanceActivityLevel = g.verifiedReports >= 5 ? 'high' : g.verifiedReports >= 2 ? 'moderate' : 'low';
+        return {
+          ...g,
+          activityLevel,
+        };
       });
 
       return list.length > 0 ? list : DEFAULT_SURVEILLANCE_AREAS;

@@ -49,7 +49,7 @@ export default function VisualFeatures({ onNavigate }: VisualFeaturesProps) {
         ? 'तापमान व आर्द्रतेच्या आधारे बुरशीजन्य रोगांचे ७ दिवसांचे आगाऊ भाकीत.'
         : 'Predicts spore germination and pest multiplication 7 days ahead based on microclimate.',
       action: 'weather',
-      color: 'text-sky-600 bg-sky-50'
+      color: 'text-sky-700 bg-sky-500/[0.09] ring-1 ring-sky-600/15'
     },
     {
       icon: ShieldCheck,
@@ -59,8 +59,8 @@ export default function VisualFeatures({ onNavigate }: VisualFeaturesProps) {
         : lang === 'mr'
         ? 'जैविक उपायांना प्राधान्य, रसायनांचे अचूक प्रमाण आणि कापणी सुरक्षा कालावधी.'
         : 'Eco-friendly biologicals first, exact pesticide grams/acre, and harvest safety intervals.',
-      action: 'ipm',
-      color: 'text-emerald-600 bg-emerald-50'
+      action: 'advisory',
+      color: 'text-emerald-700 bg-emerald-500/[0.09] ring-1 ring-emerald-600/15'
     },
     {
       icon: Microscope,
@@ -71,7 +71,7 @@ export default function VisualFeatures({ onNavigate }: VisualFeaturesProps) {
         ? 'संशयास्पद नमुने थेट कृषी विज्ञान केंद्र व प्रयोगशाळेकडे पाठवण्याची सोय.'
         : 'Direct referral of complex/unknown cases to Krishi Vigyan Kendra & pathology labs.',
       action: 'expert',
-      color: 'text-purple-600 bg-purple-50'
+      color: 'text-teal-700 bg-teal-500/[0.09] ring-1 ring-teal-600/15'
     },
     {
       icon: Volume2,
@@ -82,74 +82,80 @@ export default function VisualFeatures({ onNavigate }: VisualFeaturesProps) {
         ? 'मराठी, हिंदी, इंग्रजी सह ८ प्रादेशिक भाषांमध्ये शेतीविषयक अचूक मार्गदर्शन.'
         : 'Localized advisories available in Hindi, Marathi, Bengali, Tamil, Telugu, and more.',
       action: 'advisory',
-      color: 'text-rose-600 bg-rose-50'
+      color: 'text-amber-700 bg-amber-500/[0.09] ring-1 ring-amber-600/15'
     }
   ];
 
   return (
-    <section className="py-12 sm:py-16 bg-white/80 backdrop-blur-xl rounded-3xl border border-stone-200/60 shadow-[0_4px_30px_rgba(0,0,0,0.03)] overflow-hidden">
-      <div className="w-full px-5 sm:px-8 lg:px-10">
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
-            {lang === 'hi'
-              ? 'किसानों व कृषि अधिकारियों के लिए सम्पूर्ण तकनीकी समाधान'
-              : lang === 'mr'
-              ? 'शेतकरी व कृषी अधिकाऱ्यांसाठी परिपूर्ण तांत्रिक प्रणाली'
-              : 'Complete Farm-to-Gov Surveillance & Management Suite'}
-          </h2>
-          <p className="text-sm sm:text-base text-stone-600 mt-3">
+    <section className="relative rounded-3xl bg-[#f9faf7] border border-stone-300/75 shadow-[0_12px_34px_-10px_rgba(15,23,42,0.07)] p-5 sm:p-8">
+      <div className="w-full">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/[0.045] ring-1 ring-emerald-700/15 text-emerald-900 text-[11px] font-bold uppercase tracking-wider mb-2">
+              <Cpu className="w-3.5 h-3.5 text-emerald-700" />
+              <span>{lang === 'hi' ? 'संपूर्ण कृषि सुरक्षा तंत्र' : 'Complete Protection Stack'}</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-stone-900 tracking-tight leading-snug">
+              {lang === 'hi'
+                ? 'किसानों व कृषि अधिकारियों के लिए तकनीकी समाधान'
+                : lang === 'mr'
+                ? 'शेतकरी व कृषी अधिकाऱ्यांसाठी तांत्रिक प्रणाली'
+                : 'Farm-to-Government Surveillance & Management'}
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-stone-500 font-medium max-w-md">
             {lang === 'hi'
               ? 'आधुनिक AI, IoT सेंसर, सैटेलाइट हीटमैप और कृषि वैज्ञानिकों की विशेषज्ञता का संगम।'
               : lang === 'mr'
               ? 'AI, IoT सेन्सर्स, उपग्रह हीटमॅप आणि कृषी वैज्ञानिकांचे मार्गदर्शन एकाच ठिकाणी.'
-              : 'End-to-end framework solving crop health diagnosis, community-level spread, and official action.'}
+              : 'End-to-end framework connecting AI diagnosis, IoT traps, and regional surveillance.'}
           </p>
         </div>
 
         {/* 2 Featured Large Cards with Real Images */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
           {features.map((feat) => {
             const Icon = feat.icon;
             return (
               <div
                 key={feat.id}
                 onClick={() => onNavigate(feat.action)}
-                className="group relative bg-white rounded-3xl overflow-hidden border border-stone-200/60 shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col"
+                className="group relative premium-card-interactive rounded-2xl overflow-hidden cursor-pointer flex flex-col"
               >
                 {/* Image */}
-                <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-stone-900">
+                <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-stone-900">
                   <img
                     src={feat.image}
                     alt={feat.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-95"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
                   
-                  <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-gray-900 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow">
-                    <Icon className="w-3.5 h-3.5 text-emerald-600" />
+                  <div className="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-md text-stone-900 text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs">
+                    <Icon className="w-3.5 h-3.5 text-emerald-700" />
                     {feat.tag}
                   </div>
 
                   <div className="absolute bottom-4 left-4 right-4">
-                    <h3 className="text-xl sm:text-2xl font-bold text-white mb-1.5 group-hover:text-emerald-300 transition-colors">
+                    <h3 className="text-lg sm:text-xl font-extrabold text-white group-hover:text-emerald-300 transition-colors">
                       {feat.title}
                     </h3>
                   </div>
                 </div>
 
                 {/* Body */}
-                <div className="p-6 flex-1 flex flex-col justify-between bg-white">
-                  <p className="text-sm text-gray-600 leading-relaxed mb-6">
+                <div className="p-5 flex-1 flex flex-col justify-between bg-white">
+                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4 font-medium">
                     {feat.subtitle}
                   </p>
 
-                  <div className="flex items-center justify-between text-sm font-bold text-emerald-700 pt-4 border-t border-gray-100 group-hover:text-emerald-800">
+                  <div className="flex items-center justify-between text-xs font-bold text-emerald-800 pt-3 border-t border-stone-900/[0.06]">
                     <span>
-                      {lang === 'hi' ? 'विस्तार से देखें' : lang === 'mr' ? 'सविस्तर पहा' : 'Explore Platform Feature'}
+                      {lang === 'hi' ? 'विस्तार से देखें' : lang === 'mr' ? 'सविस्तर पहा' : 'Explore Feature'}
                     </span>
-                    <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                      <ArrowUpRight className="w-4 h-4" />
+                    <div className="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
                 </div>
@@ -158,29 +164,29 @@ export default function VisualFeatures({ onNavigate }: VisualFeaturesProps) {
           })}
         </div>
 
-        {/* 4 Pillars Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* 4 Open-Air Pillars Grid (Borderless Editorial Columns) */}
+        <div className="pt-6 mt-2 border-t border-stone-300/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
           {quickPillars.map((pillar, i) => {
             const Icon = pillar.icon;
             return (
               <div
                 key={i}
                 onClick={() => onNavigate(pillar.action)}
-                className="bg-stone-50/70 p-5 sm:p-6 rounded-3xl border border-stone-200/60 shadow-2xs hover:shadow-md hover:border-emerald-400/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
+                className="group cursor-pointer flex flex-col justify-between space-y-3"
               >
                 <div>
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${pillar.color} transition-transform group-hover:scale-110`}>
-                    <Icon className="w-6 h-6" />
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${pillar.color} transition-transform group-hover:scale-105`}>
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-stone-900 text-base mb-2 group-hover:text-emerald-700 transition-colors">
+                  <h4 className="font-extrabold text-stone-900 text-sm mb-1.5 group-hover:text-emerald-800 transition-colors">
                     {pillar.title}
                   </h4>
-                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-medium">
+                  <p className="text-xs text-stone-600 leading-relaxed font-medium">
                     {pillar.desc}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-stone-200/50 flex items-center gap-1 text-xs font-black text-emerald-800">
+                <div className="flex items-center gap-1 text-xs font-bold text-emerald-800 group-hover:text-emerald-950">
                   <span>{lang === 'hi' ? 'खोलें' : lang === 'mr' ? 'उघडा' : 'Open'}</span>
                   <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>

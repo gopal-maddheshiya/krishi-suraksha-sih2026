@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   AlertOctagon, X, PhoneCall, Bug, Flame, 
   Droplets, AlertTriangle 
@@ -13,6 +13,15 @@ interface CropEmergencyModalProps {
 export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyModalProps) {
   const { lang } = useLang();
   const [selectedEmergency, setSelectedEmergency] = useState<string>('locust');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -123,11 +132,13 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-2xl bg-white rounded-3xl border border-stone-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
+        className="w-full max-w-2xl bg-white rounded-3xl ring-1 ring-black/10 shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Strip */}
@@ -162,7 +173,7 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
         </div>
 
         {/* Emergency Type Selector Pills */}
-        <div className="p-3 sm:px-5 bg-stone-50 border-b border-stone-200/80 flex items-center gap-2 overflow-x-auto scrollbar-none">
+        <div className="p-3 sm:px-5 bg-stone-50/80 border-b border-stone-900/[0.06] flex items-center gap-2 overflow-x-auto scrollbar-none">
           {emergencies.map((item) => {
             const isSelected = item.id === selectedEmergency;
             const Icon = item.icon;
@@ -174,7 +185,7 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all select-none cursor-pointer ${
                   isSelected
                     ? 'bg-rose-700 text-white shadow-xs scale-102'
-                    : 'bg-white hover:bg-stone-100 border border-stone-200 text-stone-700'
+                    : 'bg-white hover:bg-stone-50 ring-1 ring-stone-900/[0.08] text-stone-700'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -186,9 +197,9 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
 
         {/* Active Emergency Content */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
-          <div className="flex items-center justify-between pb-3 border-b border-stone-100 flex-wrap gap-2">
+          <div className="flex items-center justify-between pb-3 border-b border-stone-900/[0.06] flex-wrap gap-2">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-black uppercase tracking-wider text-rose-800 bg-rose-500/10 ring-1 ring-rose-600/15 px-2 py-0.5 rounded-md">
                 {activeData.tag}
               </span>
               <h4 className="text-base sm:text-lg font-black text-stone-900 mt-1">
@@ -206,7 +217,7 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
             {activeData.immediateSteps.map((s) => (
               <div 
                 key={s.step} 
-                className="p-3.5 rounded-2xl bg-stone-50/90 border border-stone-200/80 flex items-start gap-3 transition-all hover:bg-rose-50/30"
+                className="p-3.5 rounded-2xl bg-stone-50/75 ring-1 ring-stone-900/[0.06] flex items-start gap-3 transition-all hover:bg-rose-50/35"
               >
                 <div className="w-7 h-7 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-black text-xs flex-shrink-0 mt-0.5">
                   {s.step}
@@ -224,7 +235,7 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
           </div>
 
           {/* Safety Precaution Strip */}
-          <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/70 text-amber-950 text-xs flex items-center gap-2.5">
+          <div className="p-3 rounded-2xl bg-amber-50/75 ring-1 ring-amber-600/15 text-amber-950 text-xs flex items-center gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />
             <span className="font-medium">
               {lang === 'hi' 

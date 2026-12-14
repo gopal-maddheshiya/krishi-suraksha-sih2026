@@ -283,8 +283,14 @@ export default function HotspotMap() {
 
       {/* AREA DETAIL MODAL */}
       {selectedArea && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-150"
+          onClick={() => setSelectedArea(null)}
+        >
+          <div
+            className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             {/* Header */}
             <div className="bg-indigo-900 text-white p-5 flex items-center justify-between">
@@ -309,7 +315,7 @@ export default function HotspotMap() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 sm:p-6 space-y-4 overflow-y-auto">
+            <div className="p-5 sm:p-6 space-y-4 overflow-y-auto overscroll-contain">
               
               {/* Evidence Breakdown Grid */}
               <div className="grid grid-cols-3 gap-2 text-center">

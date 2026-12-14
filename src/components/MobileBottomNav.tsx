@@ -75,12 +75,12 @@ export default function MobileBottomNav({ activeSection, onNavigate, onOpenAccou
         onChange={handleCameraFileCaptured}
       />
 
-      {/* 100% Solid, Non-Transparent, Opaque Bottom Navigation Bar */}
+      {/* Forest-Emerald Glass Mobile Dock */}
       <nav 
         aria-label="Mobile Bottom Navigation"
-        className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-white border-t border-stone-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-2 pt-2 pb-3.5 safe-area-pb"
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-gradient-to-r from-[#07211a]/95 via-[#0b2b22]/95 to-[#08221b]/95 backdrop-blur-xl text-white border-t border-emerald-400/25 shadow-[0_-10px_32px_-8px_rgba(4,47,36,0.45)] px-2 pt-1.5 pb-2.5 safe-area-pb"
       >
-        <div className="flex items-center justify-around max-w-md mx-auto relative bg-white">
+        <div className="flex items-center justify-around max-w-md mx-auto relative">
           
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
@@ -95,32 +95,29 @@ export default function MobileBottomNav({ activeSection, onNavigate, onOpenAccou
             };
 
             // -------------------------------------------------------------
-            // CENTER ELEVATED CAMERA BUTTON (PROMINENT, ERGONOMIC SHUTTER)
+            // CENTER ELEVATED CAMERA SHUTTER (FLUSH MINT-EMERALD DISC)
             // -------------------------------------------------------------
             if (item.primary) {
               return (
-                <div key={item.id} className="relative -top-4.5 flex flex-col items-center z-10">
-                  {/* Solid White Notch Backing (100% Opaque, No Transparency) */}
-                  <div className="absolute -top-1.5 w-16 h-10 bg-white rounded-t-full border-t border-x border-stone-200 shadow-2xs -z-10" />
-
+                <div key={item.id} className="relative -mt-5 flex flex-col items-center z-10 px-1">
                   <button
                     type="button"
                     onClick={handlePrimaryCameraClick}
+                    aria-current={isActive ? 'page' : undefined}
                     className="relative group focus:outline-none select-none active:scale-90 transition-transform duration-150"
                     aria-label={item.label}
                   >
-                    {/* Elevated Circular Camera Disc */}
-                    <div className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-150 border-[3px] border-white ${
+                    <div className={`w-[50px] h-[50px] sm:w-[54px] sm:h-[54px] rounded-full flex items-center justify-center transition-all duration-150 ring-[3px] ring-[#09241d] ${
                       isActive 
-                        ? 'bg-gradient-to-tr from-emerald-800 via-teal-800 to-emerald-900 text-white shadow-emerald-900/40 ring-2 ring-emerald-500/50 scale-105' 
-                        : 'bg-gradient-to-tr from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white shadow-emerald-700/35'
+                        ? 'bg-gradient-to-tr from-emerald-300 via-teal-200 to-emerald-400 text-stone-950 shadow-[0_6px_22px_rgba(52,211,153,0.55)] scale-105' 
+                        : 'bg-gradient-to-tr from-emerald-500 via-emerald-400 to-teal-300 hover:from-emerald-400 hover:to-teal-200 text-stone-950 shadow-[0_6px_20px_rgba(16,185,129,0.4)]'
                     }`}>
-                      <Icon className="w-6 h-6 stroke-[2.4]" />
+                      <Icon className="w-5.5 h-5.5 stroke-[2.5]" />
                     </div>
                   </button>
 
-                  <span className={`text-[11px] font-black tracking-tight mt-1 ${
-                    isActive ? 'text-emerald-900' : 'text-stone-800'
+                  <span className={`text-[11px] font-bold tracking-tight mt-1 ${
+                    isActive ? 'text-emerald-200' : 'text-emerald-100/90'
                   }`}>
                     {item.label}
                   </span>
@@ -129,24 +126,25 @@ export default function MobileBottomNav({ activeSection, onNavigate, onOpenAccou
             }
 
             // -------------------------------------------------------------
-            // STANDARD NAVIGATION ICONS (SUBSTANTIAL, COMFORTABLE TOUCH TARGETS)
+            // STANDARD NAVIGATION ICONS
             // -------------------------------------------------------------
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={handleClick}
-                className={`flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition-all duration-150 min-w-[58px] active:scale-95 ${
-                  isActive 
-                    ? 'text-emerald-900 font-bold bg-emerald-50/90 ring-1 ring-emerald-200/70 shadow-2xs' 
-                    : 'text-stone-500 hover:text-stone-900 hover:bg-stone-50'
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition-all duration-150 min-w-[56px] min-h-[44px] active:scale-95 ${
+                  isActive
+                    ? 'text-white font-bold bg-emerald-400/15 ring-1 ring-emerald-300/25'
+                    : 'text-emerald-100/70 hover:text-white'
                 }`}
               >
                 <Icon className={`w-5 h-5 transition-transform duration-150 ${
-                  isActive ? 'stroke-[2.4] text-emerald-800 scale-105' : 'stroke-[1.9]'
+                  isActive ? 'stroke-[2.3] text-emerald-300 scale-105' : 'stroke-[1.9]'
                 }`} />
-                <span className={`text-[11px] mt-1 tracking-tight ${
-                  isActive ? 'font-black text-emerald-950' : 'font-semibold text-stone-600'
+                <span className={`text-[10.5px] mt-0.5 tracking-tight ${
+                  isActive ? 'font-bold text-white' : 'font-medium text-emerald-100/75'
                 }`}>
                   {item.label}
                 </span>

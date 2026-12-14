@@ -1,53 +1,73 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
-  Leaf, Search, Volume2, VolumeX, ShieldCheck,
-  CheckCircle2, AlertTriangle, Sprout, Info, ChevronRight, X, Phone,
-  Filter, Award, FlaskConical, Clock, BookOpen, Mic,
+  Search, Volume2, VolumeX, ShieldCheck,
+  CheckCircle2, Info, ChevronRight, X, Phone,
+  Filter, FlaskConical, Clock, BookOpen,
 } from 'lucide-react';
 import { useLang } from '@/lib/LanguageContext';
 import {
   AdvisoryService,
-  VERIFIED_AGRI_KNOWLEDGE_BASE,
   type StructuredAdvisory
 } from '@/services/AdvisoryService';
 
 interface ExtendedAdvisory extends StructuredAdvisory {
-  cropHi?: string;
-  issueHi?: string;
-  chemicalDosage?: string;
-  organicRemedy?: string;
-  phiDays?: number;
+  cropHi: string;
+  issueHi: string;
+  chemicalDosage: string;
+  chemicalDosageHi: string;
+  organicRemedy: string;
+  organicRemedyHi: string;
+  fieldInspectionStepsEn: string[];
+  immediateNonChemicalActionsEn: string[];
+  preventiveActionsEn: string[];
+  phiDays: number;
 }
 
 const EXTENDED_ICAR_ADVISORIES: ExtendedAdvisory[] = [
   {
     cropName: 'Cotton',
     cropHi: 'कपास',
-    issueName: 'Pink Bollworm (गुलाबी सुंडी / ব।ंडअळी)',
-    issueHi: 'गुलाबी सुंडी (पिंক বॉলवर्म)',
+    issueName: 'Pink Bollworm (Pectinophora gossypiella)',
+    issueHi: 'गुलाबी सुंडी (Pink Bollworm)',
     category: 'pest',
-    affectedPart: 'Flower buds, Squares, and Bolls',
+    affectedPart: 'Flower buds, Squares & Bolls',
     fieldInspectionSteps: [
-      'গুলাব जैसे वিকृत फूल (Rosette Flowers) दिखाई दें তো তुरंত খোলकर अंদর ছোटी গুলাবী इল्ली देखें।',
-      'हरे ब।ंडোং पर বारीক ছिद্র और অন্দर की ओर भूरे ধब্বে जাঁचें।',
-      'প্রতি একড़ 5 ফেরোমোন ট্রैপ লগाकর প্রতি ট্রैপ 8-10 পতঙে আने पर তৎকাল कদম উठाएँ।',
+      'गुलाब जैसे मुड़े हुए फूल (Rosette Flowers) दिखाई दें तो तुरंत खोलकर अंदर छोटी गुलाबी सुंडी की जांच करें।',
+      'हरे बोंड (टिंडे) पर बारीक छेद और अंदर भूरे दागों की जांच करें।',
+      'प्रति एकड़ 5 फेरोमोन ट्रैप लगाकर 8–10 पतंगे प्रति ट्रैप आने पर तुरंत नियंत्रण कदम उठाएं।',
+    ],
+    fieldInspectionStepsEn: [
+      'Inspect rosette-shaped twisted flowers immediately for tiny pink larvae inside.',
+      'Check green bolls for pin-sized entry holes and brown lint staining.',
+      'Monitor 5 pheromone traps/acre; initiate action when catch exceeds 8–10 moths/trap.',
     ],
     immediateNonChemicalActions: [
-      'खेत में প্রতি एकड़ 5-8 ফেরোমোন ट्रैप লगাএँ।',
-      'ট্রাইকোগ্রামা পরজीवী 1.5 লাখ अंडে/एकड़ 3 बार छोड़ें।',
-      'नीম का तेल (1500 ppm) 5 ml प्रति लीटर पानी में मिलाकर প্রारंभिक छिड়काव करें।',
+      'खेत में प्रति एकड़ 5–8 गॉसीप्लूर फेरोमोन ट्रैप लगाएं।',
+      'ट्राइकोग्रामा परजीवी कार्ड 1.5 लाख अंडे/एकड़ की दर से 3 बार छोड़ें।',
+      'नीम का तेल (1500 ppm) 5 मिली/लीटर पानी में मिलाकर प्रारंभिक छिड़काव करें।',
+    ],
+    immediateNonChemicalActionsEn: [
+      'Install 5–8 Gossyplure pheromone traps per acre across the field.',
+      'Release Trichogramma parasitoids @ 1.5 lakh eggs/acre across 3 intervals.',
+      'Apply cold-pressed Neem Oil (1500 ppm) @ 5 ml/L as an early deterrent.',
     ],
     preventiveActions: [
-      'खेत में ब।ंडअळी के अ�वशेष और गिरे हुए फूलওं को একত্র কর नষ্ট কর कर।.',
-      'फসল की কটाई के बाद खेत की गहरी जुতाई करें ताकि পিউপা नষ্ট হো জাএँ।',
+      'खेत में गिरे हुए फूलों व अवशेष बोंडों को एकत्र कर नष्ट करें।',
+      'फसल कटाई के बाद गहरी जुताई करें ताकि प्यूपा नष्ट हो जाएं।',
+    ],
+    preventiveActionsEn: [
+      'Collect and destroy fallen squares, rosette flowers, and leftover bolls.',
+      'Perform deep summer ploughing after harvest to expose dormant pupae.',
     ],
     escalationTriggers: [
-      'यদि 10% সে অধিক ব।ंडোং में ইল्ली का प्रবেশ দिखাঈ দें (ETL পার হো)।',
+      'यदि 10% से अधिक बोंडों में सुंडी का प्रवेश दिखे (ETL सीमा पार हो)।',
     ],
-    chemicalDosage: 'ইমামেক্টিন বেঁজোএট 5% SG @ 0.4 গ্রাম/লীটর या প্রোফেনোফোস 50% EC @ 2.0 ml/লীটর',
-    organicRemedy: 'নীম का তেল 1500 ppm @ 5 ml/L + বাভেরিয়া বেসিয়ানা @ 5 gm/L',
+    chemicalDosage: 'Emamectin Benzoate 5% SG @ 0.4 g/L or Profenofos 50% EC @ 2.0 ml/L',
+    chemicalDosageHi: 'इमामेक्टिन बेंजोएट 5% SG @ 0.4 ग्राम/लीटर या प्रोफेनोफॉस 50% EC @ 2.0 मिली/लीटर',
+    organicRemedy: 'Neem Oil 1500 ppm @ 5 ml/L + Beauveria bassiana @ 5 g/L',
+    organicRemedyHi: 'नीम का तेल 1500 ppm @ 5 मिली/लीटर + बवेरिया बेसियाना @ 5 ग्राम/लीटर',
     phiDays: 14,
-    sourceOrganization: 'ICAR-CICR (केन्द্রीय कपास অनुसंধান संস্থান, নাগপুর)',
+    sourceOrganization: 'ICAR-CICR (Central Institute for Cotton Research, Nagpur)',
     sourceDocument: 'ICAR-CICR Cotton IPM Package 2024-26',
     sourceDate: '2024',
     knowledgeVersion: 'icar-cicr-v2.4',
@@ -55,32 +75,48 @@ const EXTENDED_ICAR_ADVISORIES: ExtendedAdvisory[] = [
   },
   {
     cropName: 'Tomato',
-    cropHi: 'टমাটার',
-    issueName: 'Early Blight (টমাটার আগেতী ঝুলসা)',
-    issueHi: 'আগেতী ঝুলসা (আর্লী ব্লাইট)',
+    cropHi: 'टमाटर',
+    issueName: 'Early Blight (Alternaria solani)',
+    issueHi: 'टमाटर का अगेती झुलसा (Early Blight)',
     category: 'disease',
     affectedPart: 'Older Lower Leaves & Stems',
     fieldInspectionSteps: [
-      'नিচली पुरানी पत्तियোং पर গহरे भूरे রং के छल्लেদার (Target Rings) ধব্বে देखें।',
-      'ধব্বোং के চারোং ओর হল्का पीलা ঘেরা (Yellow Halo) দিখাঈ দেগা।',
-      'গম্ভীর স্থিতি में पत्तियाँ सूखकर नीচে গिर जाती हैं।',
+      'निचली पुरानी पत्तियों पर गहरे भूरे रंग के छल्लेदार (Target Rings) धब्बे देखें।',
+      'धब्बों के चारों ओर हल्का पीला घेरा (Yellow Halo) दिखाई देगा।',
+      'गंभीर स्थिति में पत्तियाँ सूखकर समय से पहले नीचे गिर जाती हैं।',
+    ],
+    fieldInspectionStepsEn: [
+      'Look for concentric dark-brown target-ring spots on older lower leaves.',
+      'Check for a distinct yellow chlorotic halo surrounding each lesion.',
+      'Severe infection causes premature defoliation starting from the lower canopy.',
     ],
     immediateNonChemicalActions: [
-      'संक्रमিত नিচली पत्तियोং को তোड़कर खेत से দूर जमीন में গाड़ দें।',
-      'পৌধোং के নীচে ড্রিপ या थाला বিধि से পानी दें, পत्तियোং पर पानी ন ছিড়कें।',
-      'खेत में বায়ु সঞ্চার বড়ানे के लिए খরপতবার সাফ करें।',
+      'संक्रमित निचली पत्तियों को तोड़कर खेत से दूर मिट्टी में दबा दें।',
+      'पौधों की जड़ों के पास ड्रिप या थाला विधि से सिंचाई करें, पत्तियों पर पानी न छिड़कें।',
+      'खेत में हवा का संचार बढ़ाने के लिए खरपतवार साफ रखें।',
+    ],
+    immediateNonChemicalActionsEn: [
+      'Prune heavily infected lower leaves and bury them away from the field.',
+      'Use drip or furrow irrigation at the root zone; avoid overhead sprinkling.',
+      'Remove weeds to improve airflow and reduce leaf wetness duration.',
     ],
     preventiveActions: [
-      'बুবাঈ से পহলে ট্রাইকোডার্মা বিরিদী (5-10 গ্রাম/কিগ্রা বীজ) से বীজ উচ্চার করেন।',
-      'फসল চক্র অপনাএँ, সোলানেসী কুল (आलू, बैंगন) के बाद तुरंत टমাটার ন লগাএँ।',
+      'बुवाई से पहले ट्राइकोडर्मा विरिडी (5–10 ग्राम/किग्रा बीज) से बीज उपचार करें।',
+      'फसल चक्र अपनाएं; आलू या बैंगन के तुरंत बाद टमाटर न लगाएं।',
+    ],
+    preventiveActionsEn: [
+      'Treat seeds with Trichoderma viride @ 5–10 g/kg before nursery sowing.',
+      'Follow crop rotation; avoid planting tomato immediately after potato or brinjal.',
     ],
     escalationTriggers: [
-      'यদि লক্ষ্ণ মুখ্য तने या ফলোং के ডंঠল तক ফैलने লगें।.',
+      'यदि लक्षण मुख्य तने या फलों के डंठल तक फैलने लगें।',
     ],
-    chemicalDosage: 'কোপার অক্সিকক্লোরাই ড 50% WP @ 2.5 গ্রাম/লীটর या ম্যাঙ্কোজেব 75% WP @ 2.5 গ্রাম/লীটর',
-    organicRemedy: 'ট্রাইকোডার্মা বিরিদী 1% WP @ 5 গ্রাম/লীটর + সিউডোমোনাস 5 গ্রাম/লীটর',
+    chemicalDosage: 'Copper Oxychloride 50% WP @ 2.5 g/L or Mancozeb 75% WP @ 2.5 g/L',
+    chemicalDosageHi: 'कॉपर ऑक्सीक्लोराइड 50% WP @ 2.5 ग्राम/लीटर या मैंकोजेब 75% WP @ 2.5 ग्राम/लीटर',
+    organicRemedy: 'Trichoderma viride 1% WP @ 5 g/L + Pseudomonas @ 5 g/L',
+    organicRemedyHi: 'ट्राइकोडर्मा विरिडी 1% WP @ 5 ग्राम/लीटर + स्यूडोमोनास @ 5 ग्राम/लीटर',
     phiDays: 7,
-    sourceOrganization: 'ICAR-IIVR (ভারতীয় সব्जী অनुसंধান संস্থान, বারানসী)',
+    sourceOrganization: 'ICAR-IIVR (Indian Institute of Vegetable Research, Varanasi)',
     sourceDocument: 'Vegetable Pathology Bulletin 2024',
     sourceDate: '2024',
     knowledgeVersion: 'icar-iivr-v3.1',
@@ -88,32 +124,48 @@ const EXTENDED_ICAR_ADVISORIES: ExtendedAdvisory[] = [
   },
   {
     cropName: 'Rice',
-    cropHi: 'ধান (চাবল)',
-    issueName: 'Rice Blast (ধান का ঝোঁকা / ব্লাস্ট রোগ)',
-    issueHi: 'ঝোঁকা রোগ (ব্লাস্ট)',
+    cropHi: 'धान (चावल)',
+    issueName: 'Rice Blast (Magnaporthe oryzae)',
+    issueHi: 'धान का झोंका / ब्लास्ट रोग (Rice Blast)',
     category: 'disease',
     affectedPart: 'Leaves, Nodes & Neck',
     fieldInspectionSteps: [
-      'পত্তিয়োং पर आঁখ या নাব के আকার के (Spindle Shaped) ধব্বে देखें যিঁহঁকা केन्द্র সফেদ और কিনারে ভূরে হোঁ।',
-      'বালী के গর্দন বালে হিসসে (Neck) पर কালা ধব্বা জাঁচें যিসসে বালী টুটকর লটক জাতী है।',
-      'অত্যধিক নাইট্রোজেন খাড বালে খেতোং में বিশেষ রূপ से নিরীক্ষণ করেন।',
+      'पत्तियों पर आंख या नाव के आकार के (Spindle-shaped) धब्बे देखें जिनका केंद्र राख जैसा सफेद और किनारे कत्थई हों।',
+      'बाली की गर्दन (Neck) पर काला धब्बा जांचें जिससे बाली टूटकर लटक जाती है।',
+      'अधिक नाइट्रोजन (यूरिया) वाले खेतों में विशेष रूप से निगरानी करें।',
+    ],
+    fieldInspectionStepsEn: [
+      'Look for spindle/eye-shaped lesions with grayish-white centers and reddish-brown margins.',
+      'Check the panicle neck for dark necrotic lesions that cause neck breakage.',
+      'Scout fields closely where heavy nitrogen/urea top-dressing was applied.',
     ],
     immediateNonChemicalActions: [
-      'যুরিয়া (নাইট্রোজেন) খাড का প্রয়োগ তुरঁত রোকें।',
-      'খেতে में পানী का স্তর সন্তুলিত রাখেন, খেতে কো সूখने ন দें।',
-      'সিউডোমোনাস ফ্লোরোসঁস @ 5 গ্রাম/লীটর का ছিড়কাব করেন।',
+      'यूरिया (नाइट्रोजन) खाद का प्रयोग तुरंत रोकें।',
+      'खेत में पानी का स्तर संतुलित रखें और अतिरिक्त खड़ा पानी निकालें।',
+      'स्यूडोमोनास फ्लोरोसेंस @ 5 ग्राम/लीटर पानी में मिलाकर छिड़काव करें।',
+    ],
+    immediateNonChemicalActionsEn: [
+      'Halt nitrogenous urea top-dressing immediately.',
+      'Maintain balanced field moisture and drain excess stagnant water.',
+      'Spray Pseudomonas fluorescens @ 5 g/L water as a biological shield.',
     ],
     preventiveActions: [
-      'প্রমাণিত ব্লাস্ট-প্রতিরোধী কিস্মোং (যেসে পুসা 44, MTU 1010) का চযন করেন।',
-      'কার্বেনডাজিম 2 গ্রাম/কিগ্রা से বীজ শোধন করেন।',
+      'रोग-प्रतिरोधी किस्मों (जैसे पूसा 44, MTU 1010) का चयन करें।',
+      'बुवाई से पहले कार्बेन्डाजिम 2 ग्राम/किग्रा से बीज उपचार करें।',
+    ],
+    preventiveActionsEn: [
+      'Prefer blast-tolerant paddy varieties suited to your region.',
+      'Perform seed treatment with Carbendazim @ 2 g/kg seed before sowing.',
     ],
     escalationTriggers: [
-      'বালী নিকলতে সময গर्दন पर কালাপন আনে पर (Neck Blast)।',
+      'बाली निकलते समय गर्दन पर कालापन (Neck Blast) दिखाई देने पर।',
     ],
-    chemicalDosage: 'ট্রাইসাইক্লাজোল 75% WP @ 0.6 গ্রাম/লীটর या আইসোপ্রোথিওলেন 40% EC @ 1.5 ml/লীটর',
-    organicRemedy: 'সিউডোমোনাস ফ্লোরোসঁস @ 5 গ্রাম/লীটর পানী',
+    chemicalDosage: 'Tricyclazole 75% WP @ 0.6 g/L or Isoprothiolane 40% EC @ 1.5 ml/L',
+    chemicalDosageHi: 'ट्राइसाइक्लाजोल 75% WP @ 0.6 ग्राम/लीटर या आइसोप्रोथियोलेन 40% EC @ 1.5 मिली/लीटर',
+    organicRemedy: 'Pseudomonas fluorescens @ 5 g/L water',
+    organicRemedyHi: 'स्यूडोमोनास फ्लोरोसेंस @ 5 ग्राम/लीटर पानी',
     phiDays: 21,
-    sourceOrganization: 'ICAR-NRRI (রাষ্ট্রীয চাবল অनुसंধান संস্থान, কটক)',
+    sourceOrganization: 'ICAR-NRRI (National Rice Research Institute, Cuttack)',
     sourceDocument: 'Rice Blast Management Protocol',
     sourceDate: '2024',
     knowledgeVersion: 'icar-nrri-v4.0',
@@ -121,32 +173,48 @@ const EXTENDED_ICAR_ADVISORIES: ExtendedAdvisory[] = [
   },
   {
     cropName: 'Soybean',
-    cropHi: 'সোযাবীন',
-    issueName: 'Soybean Rust & Pod Borer (সোযাবীন রাস্ট ভ ইল्ली)',
-    issueHi: 'সোযাবীন রাস্ট এবং ফলী ছেদক',
+    cropHi: 'सोयाबीन',
+    issueName: 'Soybean Rust & Pod Borer',
+    issueHi: 'सोयाबीन रस्ट (गेरुआ) व फली छेदक',
     category: 'disease',
-    affectedPart: 'Foliage & Developing Pods',
+    affectedPart: 'Lower Foliage & Developing Pods',
     fieldInspectionSteps: [
-      'নিচলী পত্তিয়োং কী নিচলী সতহ पर বারীক ভূরে রঙ কে উভার (Pustules) দেখে্ং।',
-      'পত্তিয়োং का সময সে পহলে পীলা পড়কর গিরনা জাঁচেন্ং।',
-      'ফূল এবং ফলিযোং মেঁ ছেদ করনে বালী হরী ইল্লিযোং কা নিরীক্ষণ করেন্ং।',
+      'निचली पत्तियों की निचली सतह पर बारीक लाल-भूरे रंग के उभार (Pustules) देखें।',
+      'पत्तियों का समय से पहले पीला पड़कर झड़ना जांचें।',
+      'फूल और फलियों में छेद करने वाली हरी इल्लियों का निरीक्षण करें।',
+    ],
+    fieldInspectionStepsEn: [
+      'Inspect the underside of lower leaves for tiny brick-red/tan pustules.',
+      'Watch for premature yellowing and rapid early defoliation.',
+      'Check flowers and developing pods for green pod borer caterpillars.',
     ],
     immediateNonChemicalActions: [
-      'খেতে কে চারোং ওর হবা কা প্রবাহ বনাএ রাখনে কে লিএ মেড়োং কী ঘাস কাটেন্ং।',
-      'শাম কে সময স্প্রিঙ্কলর সে পানী দেনে সে বচেন্ং।',
-      'নীম অর্ক 5% কা পহলা সুরক্ষাত্মক ছিড়কাব করেন্ং।',
+      'खेत में हवा का प्रवाह बनाए रखने के लिए मेड़ों की घास साफ करें।',
+      'शाम के समय स्प्रिंकलर से सिंचाई करने से बचें।',
+      'नीम अर्क 5% का पहला सुरक्षात्मक छिड़काव करें।',
+    ],
+    immediateNonChemicalActionsEn: [
+      'Clear field bund weeds to maintain healthy airflow through the canopy.',
+      'Avoid evening sprinkler irrigation that prolongs leaf wetness.',
+      'Apply 5% Neem Seed Kernel Extract (NSKE) as an initial protective spray.',
     ],
     preventiveActions: [
-      'উচিত কতার দূরী (45x5 সেমী) पर বুবাঈ করেন্ং।',
-      'সোযাবীন কে সাথ মক্কা या জ্বার কী অন্তর্বর্তীয ফসল লগাএঁ।',
+      'उचित कतार दूरी (45 × 5 सेमी) पर बुवाई करें।',
+      'सोयाबीन के साथ मक्का या ज्वार की अंतरफसली खेती अपनाएं।',
+    ],
+    preventiveActionsEn: [
+      'Maintain recommended row spacing (45 × 5 cm) for canopy ventilation.',
+      'Practice intercropping with maize or sorghum to reduce pest pressure.',
     ],
     escalationTriggers: [
-      'ফূল আনে কী অবস্থা মে রাস্ট কা পত্তিযোং সে ঊপর কী ওর বড়না।',
+      'फूल आने की अवस्था में रस्ट के दाने ऊपरी पत्तियों तक फैलने पर।',
     ],
-    chemicalDosage: 'হেক্সাকোনাজোল 5% EC @ 2.0 ml/লীটর या টেবুকোনাজোল 25.9% EC @ 1.5 ml/লীটর',
-    organicRemedy: 'নীম তেল 1500 ppm @ 5 ml/L + ট্রাইকোডার্মা 5 gm/L',
+    chemicalDosage: 'Hexaconazole 5% EC @ 2.0 ml/L or Tebuconazole 25.9% EC @ 1.5 ml/L',
+    chemicalDosageHi: 'हेक्साकोनाजोल 5% EC @ 2.0 मिली/लीटर या टेबुकोनाजोल 25.9% EC @ 1.5 मिली/लीटर',
+    organicRemedy: 'Neem Oil 1500 ppm @ 5 ml/L + Trichoderma @ 5 g/L',
+    organicRemedyHi: 'नीम तेल 1500 ppm @ 5 मिली/लीटर + ट्राइकोडर्मा @ 5 ग्राम/लीटर',
     phiDays: 15,
-    sourceOrganization: 'ICAR-IISR (ভারতীয সোযাবীন অनुसंধান संস্থান, ইন্দোর)',
+    sourceOrganization: 'ICAR-IISR (Indian Institute of Soybean Research, Indore)',
     sourceDocument: 'Soybean Health Advisory Package',
     sourceDate: '2024',
     knowledgeVersion: 'icar-iisr-v2.8',
@@ -154,33 +222,49 @@ const EXTENDED_ICAR_ADVISORIES: ExtendedAdvisory[] = [
   },
   {
     cropName: 'Chilli',
-    cropHi: 'মির্চ',
-    issueName: 'Chilli Leaf Curl & Thrips (মির্চ কা মরোড়িযা রোগ ভ থ্রিপ্স)',
-    issueHi: 'মরোড়িযা রোগ এবং থ্রিপ্স',
+    cropHi: 'मिर्च',
+    issueName: 'Chilli Leaf Curl & Thrips',
+    issueHi: 'मिर्च का मरोड़िया रोग व थ्रिप्स',
     category: 'pest',
     affectedPart: 'Top Tender Leaves & Shoots',
     fieldInspectionSteps: [
-      'পত্তিযাঁ ঊপর কী ওর নাব জেসী মুড়ী হুঈ (Upward Cupping) দিখেন টো থ্রিপ্স কী জাঁচ করেন্ং।',
-      'পত্তিযাঁ নীচে কী ওর মুড়ী হুঈ (Downward Cupping) হোঁ টো মাইট্স (Mites) কা প্রকোপ হৈ।',
-      'পৌধোং কী নঈ বড়বার রুক জানা এবং পত্তিযাঁ ছোটী রহ জানা।',
+      'पत्तियाँ ऊपर की ओर नाव जैसी मुड़ी हुई (Upward Cupping) दिखें तो थ्रिप्स की जांच करें।',
+      'पत्तियाँ नीचे की ओर मुड़ी हुई (Downward Cupping) हों तो माइट्स (Mites) का प्रकोप होता है।',
+      'पौधों की नई बढ़वार रुक जाना और पत्तियाँ छोटी व सिकुड़ी रह जाना।',
+    ],
+    fieldInspectionStepsEn: [
+      'Upward boat-shaped leaf curling indicates thrips infestation.',
+      'Downward curling on leaf undersides indicates broad mite damage.',
+      'Check for stunted apical shoots and distorted cluster leaves.',
     ],
     immediateNonChemicalActions: [
-      'খেতে মে প্রতি একড় 20 নীলে এবং পীলে চিপচিপে জাল (Sticky Traps) লগাএঁ।',
-      'খেতে কে চারোং ওর মক্কা या জ্বার কী 2 লাইনেন্ং বোর্ডার ক্রোপ কে রূপ মে লগাএঁ।',
-      'সংক্রমিত পৌধোং কো উখাড়কর নষ্ট করেন্ং।',
+      'खेत में प्रति एकड़ 20 नीले और पीले चिपचिपे ट्रैप (Sticky Traps) लगाएं।',
+      'खेत के चारों ओर मक्का या ज्वार की 2 कतारें बॉर्डर क्रॉप के रूप में लगाएं।',
+      'गंभीर रूप से वायरस ग्रसित पौधों को उखाड़कर नष्ट करें।',
+    ],
+    immediateNonChemicalActionsEn: [
+      'Install 20 blue & yellow sticky traps per acre at crop canopy height.',
+      'Grow 2 border rows of maize or sorghum around the field perimeter.',
+      'Rogue out and safely dispose of severely virus-infected plants.',
     ],
     preventiveActions: [
-      'সফেদ মক্খী এবং থ্রিপ্স কীটোং কা সময পর নিয়ন্ত্রণ করেন যো ব াইরাস ফেলাতে হেন্ং।',
-      'সন্তুলিত পোষণ দেন্ং, অধিক যুরিয়া কে প্রযোগ সে বচেন্ং।',
+      'सफेद मक्खी और थ्रिप्स का समय पर नियंत्रण करें जो वायरस फैलाते हैं।',
+      'संतुलित पोषण दें और अत्यधिक यूरिया के प्रयोग से बचें।',
+    ],
+    preventiveActionsEn: [
+      'Control whitefly and thrips early since they transmit leaf curl virus.',
+      'Apply balanced nutrition and avoid excessive nitrogen application.',
     ],
     escalationTriggers: [
-      'যদি 15% সে অধিক পৌধোং মে পত্তিযোং কা গুচ্ছা বননে লগে।',
+      'यदि 15% से अधिक पौधों में पत्तियों का गुच्छा (Leaf Curl) बनने लगे।',
     ],
-    chemicalDosage: 'এসিটামিপ্রিড 20% SP @ 0.3 গ্রাম/লীটর या ফিপ্রোনিল 5% SC @ 2.0 ml/লীটর',
-    organicRemedy: 'নীম তেল 10,000 ppm @ 2 ml/L + ভের্টিসিলিয লেকানী @ 5 gm/L',
+    chemicalDosage: 'Acetamiprid 20% SP @ 0.3 g/L or Fipronil 5% SC @ 2.0 ml/L',
+    chemicalDosageHi: 'एसिटामिप्रिड 20% SP @ 0.3 ग्राम/लीटर या फिप्रोनिल 5% SC @ 2.0 मिली/लीटर',
+    organicRemedy: 'Neem Oil 10,000 ppm @ 2 ml/L + Verticillium lecanii @ 5 g/L',
+    organicRemedyHi: 'नीम तेल 10,000 ppm @ 2 मिली/लीटर + वर्टिसिलियम लेकानी @ 5 ग्राम/लीटर',
     phiDays: 7,
-    sourceOrganization: 'ICAR-IIHR (ভারতীয বাগবানী অनुसंধান संস্থান, বেঙ্গালুরু)',
-    sourceDocument: 'Integrated Pest & Disease Management for Solanaceous Crops',
+    sourceOrganization: 'ICAR-IIHR (Indian Institute of Horticultural Research, Bengaluru)',
+    sourceDocument: 'IPM for Solanaceous Crops',
     sourceDate: '2024',
     knowledgeVersion: 'icar-iihr-v3.0',
     status: 'verified',
@@ -194,15 +278,18 @@ export default function AdvisoryList() {
   const [selectedAdvisory, setSelectedAdvisory] = useState<ExtendedAdvisory | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
+  const isIndic = lang !== 'en';
+
   const filteredAdvisories = EXTENDED_ICAR_ADVISORIES.filter((item) => {
     const matchesCrop = selectedCrop === 'all' || item.cropName.toLowerCase() === selectedCrop.toLowerCase();
     const query = searchQuery.toLowerCase();
     const matchesQuery =
       item.cropName.toLowerCase().includes(query) ||
-      (item.cropHi && item.cropHi.includes(query)) ||
+      item.cropHi.includes(query) ||
       item.issueName.toLowerCase().includes(query) ||
-      (item.issueHi && item.issueHi.includes(query)) ||
-      (item.chemicalDosage && item.chemicalDosage.toLowerCase().includes(query));
+      item.issueHi.includes(query) ||
+      item.chemicalDosage.toLowerCase().includes(query) ||
+      item.chemicalDosageHi.includes(query);
     return matchesCrop && (searchQuery ? matchesQuery : true);
   });
 
@@ -211,29 +298,31 @@ export default function AdvisoryList() {
       AdvisoryService.stopSpeaking();
       setIsSpeaking(false);
     } else {
-      const speechText = `${advisory.cropHi || advisory.cropName}. ${advisory.issueHi || advisory.issueName}. रासायनिक उपचार: ${advisory.chemicalDosage}. जैविक उपचार: ${advisory.organicRemedy}.`;
+      const speechText = isIndic
+        ? `${advisory.cropHi}। ${advisory.issueHi}। रासायनिक उपचार: ${advisory.chemicalDosageHi}। जैविक उपचार: ${advisory.organicRemedyHi}।`
+        : `${advisory.cropName}. ${advisory.issueName}. Chemical treatment: ${advisory.chemicalDosage}. Organic remedy: ${advisory.organicRemedy}.`;
       const ok = AdvisoryService.speakAdvisoryText(speechText, lang);
       if (ok) setIsSpeaking(true);
     }
   };
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200 max-w-6xl mx-auto py-2">
+    <div className="space-y-5 animate-in fade-in duration-200 max-w-[1320px] mx-auto py-2">
 
-      {/* Header (light) */}
-      <div className="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-5 h-5 stroke-[2.2]" />
+      {/* Header */}
+      <div className="premium-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-12 h-12 rounded-2xl bg-teal-500/[0.09] text-teal-700 ring-1 ring-teal-600/15 flex items-center justify-center flex-shrink-0">
+            <BookOpen className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
+            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-900 bg-emerald-950/[0.045] px-2.5 py-0.5 rounded-full inline-block mb-1 ring-1 ring-emerald-700/15">
               {t('home_kvk_bulletins')}
             </div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-stone-900">
+            <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight leading-snug">
               {t('advisory_title')}
             </h1>
-            <p className="text-xs text-stone-600 mt-0.5 line-clamp-2">
+            <p className="text-xs sm:text-sm text-stone-500 font-medium mt-0.5 line-clamp-2">
               {t('advisory_subtitle')}
             </p>
           </div>
@@ -241,9 +330,9 @@ export default function AdvisoryList() {
 
         <a
           href="tel:18001801551"
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-200 shadow-2xs flex-shrink-0 transition-colors"
         >
-          <Phone className="w-3.5 h-3.5" />
+          <Phone className="w-4 h-4 text-emerald-700" />
           <span>1800-180-1551</span>
         </a>
       </div>
@@ -257,12 +346,12 @@ export default function AdvisoryList() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={lang === 'hi' ? 'फसल या बीमारी खोजें (उदा. कपास सुंडी, टमाटर झुलसा, ब्लास्ट)...' : 'Search crop or disease (e.g. Cotton Bollworm, Tomato Blight, Blast)...'}
-            className="w-full pl-12 pr-4 py-3 rounded-xl bg-white border border-stone-200 shadow-sm text-xs sm:text-sm font-bold text-stone-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+            className="w-full pl-12 pr-4 py-3 rounded-2xl bg-white ring-1 ring-stone-900/[0.08] shadow-2xs text-xs sm:text-sm font-bold text-stone-900 outline-none focus:ring-2 focus:ring-teal-600/40"
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-          <span className="text-stone-500 font-bold flex items-center gap-1 pl-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
+          <span className="text-stone-500 font-bold flex items-center gap-1 pl-1 flex-shrink-0">
             <Filter className="w-3.5 h-3.5" />
             <span>{lang === 'hi' ? 'फसल चुनें:' : 'Crop:'}</span>
           </span>
@@ -277,10 +366,10 @@ export default function AdvisoryList() {
             <button
               key={c.id}
               onClick={() => setSelectedCrop(c.id)}
-              className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all ${
                 selectedCrop === c.id
-                  ? 'bg-teal-700 text-white shadow-xs'
-                  : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-50'
+                  ? 'bg-gradient-to-r from-emerald-800 to-teal-800 text-white shadow-xs ring-1 ring-emerald-950/20'
+                  : 'bg-white ring-1 ring-stone-900/[0.08] text-stone-700 hover:bg-stone-50'
               }`}
             >
               {c.label}
@@ -289,21 +378,21 @@ export default function AdvisoryList() {
         </div>
       </div>
 
-      {/* Advisory list (compact rows) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      {/* Advisory cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredAdvisories.map((advisory, idx) => (
-          <div
+          <article
             key={idx}
-            className="bg-white rounded-2xl border border-stone-200 hover:border-teal-300 shadow-sm hover:shadow-md transition-all flex flex-col"
+            className="premium-card-interactive hover:!border-teal-600/35 rounded-3xl flex flex-col"
           >
-            <div className="p-4 flex-1 space-y-2.5">
+            <div className="p-5 flex-1 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 font-bold text-[11px]">
-                    {advisory.cropHi || advisory.cropName}
+                  <span className="px-2.5 py-0.5 rounded-full bg-teal-500/[0.09] text-teal-800 ring-1 ring-teal-600/15 font-black text-[11px]">
+                    {isIndic ? advisory.cropHi : advisory.cropName}
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 font-bold text-[11px]">
-                    {advisory.category === 'pest' ? (lang === 'hi' ? 'कीट' : 'Pest') : (lang === 'hi' ? 'रोग' : 'Disease')}
+                  <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-[11px]">
+                    {advisory.category === 'pest' ? (isIndic ? 'कीट' : 'Pest') : (isIndic ? 'रोग' : 'Disease')}
                   </span>
                 </div>
                 <button
@@ -312,77 +401,92 @@ export default function AdvisoryList() {
                     e.stopPropagation();
                     handleSpeak(advisory);
                   }}
-                  className="p-1.5 rounded-lg bg-stone-100 hover:bg-teal-50 text-stone-600 hover:text-teal-700"
+                  className="p-2 rounded-xl bg-stone-50 hover:bg-teal-50 text-stone-600 hover:text-teal-700 border border-stone-200/80 transition-colors"
                   title="Listen"
+                  aria-label="Listen advisory"
                 >
-                  <Volume2 className="w-3.5 h-3.5" />
+                  <Volume2 className="w-4 h-4" />
                 </button>
               </div>
 
-              <h3 className="font-extrabold text-sm text-stone-900 leading-snug">
-                {advisory.issueHi || advisory.issueName}
-              </h3>
+              <h2 className="font-black text-base text-stone-900 leading-snug">
+                {isIndic ? advisory.issueHi : advisory.issueName}
+              </h2>
 
-              <p className="text-xs text-stone-600 line-clamp-2 leading-snug">
-                {advisory.fieldInspectionSteps[0]}
+              <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed font-medium">
+                {isIndic ? advisory.fieldInspectionSteps[0] : advisory.fieldInspectionStepsEn[0]}
               </p>
 
-              <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                <div className="p-2 bg-teal-50/60 border border-teal-100 rounded-lg">
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="p-2.5 bg-teal-50/60 border border-teal-100 rounded-2xl">
                   <div className="text-stone-500 font-bold text-[10px] uppercase tracking-wider mb-0.5">
-                    {lang === 'hi' ? 'दवा मात्रा' : 'Chemical'}
+                    {isIndic ? 'दवा मात्रा' : 'Chemical'}
                   </div>
-                  <div className="font-extrabold text-teal-900 line-clamp-2">{advisory.chemicalDosage}</div>
+                  <div className="font-extrabold text-teal-950 line-clamp-2">
+                    {isIndic ? advisory.chemicalDosageHi : advisory.chemicalDosage}
+                  </div>
                 </div>
-                <div className="p-2 bg-emerald-50/60 border border-emerald-100 rounded-lg">
+                <div className="p-2.5 bg-emerald-50/60 border border-emerald-100 rounded-2xl">
                   <div className="text-stone-500 font-bold text-[10px] uppercase tracking-wider mb-0.5">
-                    {lang === 'hi' ? 'जैविक' : 'Organic'}
+                    {isIndic ? 'जैविक उपाय' : 'Organic'}
                   </div>
-                  <div className="font-bold text-emerald-900 line-clamp-2">{advisory.organicRemedy}</div>
+                  <div className="font-bold text-emerald-950 line-clamp-2">
+                    {isIndic ? advisory.organicRemedyHi : advisory.organicRemedy}
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="px-4 py-2.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
-              <div className="flex items-center gap-1 text-stone-500 font-bold">
-                <Clock className="w-3 h-3" />
-                <span>PHI: {advisory.phiDays} {lang === 'hi' ? 'दिन' : 'Days'}</span>
+            <div className="px-5 py-3 border-t border-stone-100 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-1.5 text-stone-500 font-bold">
+                <Clock className="w-3.5 h-3.5" />
+                <span>PHI: {advisory.phiDays} {isIndic ? 'दिन' : 'Days'}</span>
               </div>
               <button
                 onClick={() => setSelectedAdvisory(advisory)}
-                className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-[11px] flex items-center gap-1"
+                className="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-1 transition-colors"
               >
-                <span>{lang === 'hi' ? 'पूरी सलाह' : 'Full Plan'}</span>
-                <ChevronRight className="w-3 h-3" />
+                <span>{isIndic ? 'पूरी सलाह देखें' : 'Full Plan'}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
       {/* Modal */}
       {selectedAdvisory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]">
-            <div className="p-4 border-b border-stone-100 flex items-center justify-between">
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => {
+            setSelectedAdvisory(null);
+            AdvisoryService.stopSpeaking();
+            setIsSpeaking(false);
+          }}
+        >
+          <div
+            className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-4 sm:p-5 border-b border-stone-100 flex items-center justify-between">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-teal-100 text-teal-800 rounded-md">
-                    {selectedAdvisory.cropHi || selectedAdvisory.cropName}
+                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 bg-teal-100 text-teal-800 rounded-full">
+                    {isIndic ? selectedAdvisory.cropHi : selectedAdvisory.cropName}
                   </span>
                   <span className="text-[11px] text-stone-500 font-medium">
-                    {lang === 'hi' ? 'भाग:' : 'Part:'} {selectedAdvisory.affectedPart}
+                    {isIndic ? 'प्रभावित भाग:' : 'Part:'} {selectedAdvisory.affectedPart}
                   </span>
                 </div>
-                <h3 className="font-extrabold text-base text-stone-900 leading-snug">
-                  {selectedAdvisory.issueHi || selectedAdvisory.issueName}
+                <h3 className="font-black text-base sm:text-lg text-stone-900 leading-snug">
+                  {isIndic ? selectedAdvisory.issueHi : selectedAdvisory.issueName}
                 </h3>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
                   onClick={() => handleSpeak(selectedAdvisory)}
-                  className="p-2 rounded-lg bg-stone-100 hover:bg-teal-50 text-stone-600 hover:text-teal-700"
+                  className="p-2 rounded-xl bg-stone-100 hover:bg-teal-50 text-stone-600 hover:text-teal-700"
                   title="Listen"
                 >
                   {isSpeaking ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4" />}
@@ -393,59 +497,63 @@ export default function AdvisoryList() {
                     AdvisoryService.stopSpeaking();
                     setIsSpeaking(false);
                   }}
-                  className="p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600"
+                  className="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600"
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1">
-
-              <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-                <div className="text-[11px] font-bold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
+            <div className="p-4 sm:p-6 space-y-3.5 overflow-y-auto overscroll-contain flex-1">
+              <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
+                <div className="text-[11px] font-black text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
                   <Search className="w-3.5 h-3.5 text-teal-700" />
-                  <span>{lang === 'hi' ? '1. खेत में जांचें' : '1. Field inspection'}</span>
+                  <span>{isIndic ? '1. खेत में जांच के कदम' : '1. Field Inspection Steps'}</span>
                 </div>
-                <ul className="text-xs text-stone-800 space-y-1 list-disc list-inside leading-snug">
-                  {selectedAdvisory.fieldInspectionSteps.map((step, i) => (
+                <ul className="text-xs text-stone-800 space-y-1 list-disc list-inside leading-relaxed">
+                  {(isIndic ? selectedAdvisory.fieldInspectionSteps : selectedAdvisory.fieldInspectionStepsEn).map((step, i) => (
                     <li key={i}>{step}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-                <div className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                <div className="text-[11px] font-black text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>{lang === 'hi' ? '2. तुरंत जैविक कदम' : '2. Immediate non-chemical'}</span>
+                  <span>{isIndic ? '2. तुरंत जैविक व गैर-रासायनिक कदम' : '2. Immediate Bio & Non-Chemical Actions'}</span>
                 </div>
-                <ul className="text-xs text-emerald-950 space-y-1 list-disc list-inside leading-snug">
-                  {selectedAdvisory.immediateNonChemicalActions.map((act, i) => (
+                <ul className="text-xs text-emerald-950 space-y-1 list-disc list-inside leading-relaxed">
+                  {(isIndic ? selectedAdvisory.immediateNonChemicalActions : selectedAdvisory.immediateNonChemicalActionsEn).map((act, i) => (
                     <li key={i}>{act}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1.5">
-                <div className="text-[11px] font-bold text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 space-y-1.5">
+                <div className="text-[11px] font-black text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
                   <FlaskConical className="w-3.5 h-3.5 text-teal-700" />
-                  <span>{lang === 'hi' ? '3. दवा एवं मात्रा' : '3. Chemical dosage'}</span>
+                  <span>{isIndic ? '3. अनुमोदित रासायनिक दवा एवं मात्रा' : '3. Approved Chemical Dosage'}</span>
                 </div>
-                <div className="p-2.5 bg-white rounded-lg border border-teal-200 text-xs">
-                  <div className="font-extrabold text-teal-950 text-sm mb-0.5">{selectedAdvisory.chemicalDosage}</div>
+                <div className="p-3 bg-white rounded-xl border border-teal-200 text-xs">
+                  <div className="font-black text-teal-950 text-sm mb-0.5">
+                    {isIndic ? selectedAdvisory.chemicalDosageHi : selectedAdvisory.chemicalDosage}
+                  </div>
                   <div className="text-[11px] text-stone-600">
-                    {lang === 'hi' ? `सुबह 10 बजे से पहले या शाम को करें। PHI: ${selectedAdvisory.phiDays} दिन।` : `Spray before 10 AM or after 4 PM. PHI: ${selectedAdvisory.phiDays} days.`}
+                    {isIndic
+                      ? `सुबह 10 बजे से पहले या शाम 4 बजे के बाद छिड़काव करें। सुरक्षित तुड़ाई अंतराल (PHI): ${selectedAdvisory.phiDays} दिन।`
+                      : `Spray before 10 AM or after 4 PM. Safe Pre-Harvest Interval (PHI): ${selectedAdvisory.phiDays} days.`}
                   </div>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-                <div className="text-[11px] font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+                <div className="text-[11px] font-black text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
-                  <span>{lang === 'hi' ? '4. बचाव (Prevention)' : '4. Long-term prevention'}</span>
+                  <span>{isIndic ? '4. दीर्घकालिक बचाव (Prevention)' : '4. Long-Term Prevention'}</span>
                 </div>
-                <ul className="text-xs text-blue-950 space-y-1 list-disc list-inside leading-snug">
-                  {selectedAdvisory.preventiveActions.map((prev, i) => (
+                <ul className="text-xs text-blue-950 space-y-1 list-disc list-inside leading-relaxed">
+                  {(isIndic ? selectedAdvisory.preventiveActions : selectedAdvisory.preventiveActionsEn).map((prev, i) => (
                     <li key={i}>{prev}</li>
                   ))}
                 </ul>
@@ -456,18 +564,17 @@ export default function AdvisoryList() {
                   <Info className="w-3 h-3 text-teal-700" />
                   {selectedAdvisory.sourceOrganization} ({selectedAdvisory.sourceDocument})
                 </span>
-                <span className="font-mono text-[10px] bg-stone-100 px-1.5 py-0.5 rounded">{selectedAdvisory.knowledgeVersion}</span>
+                <span className="font-mono text-[10px] bg-stone-100 px-2 py-0.5 rounded">{selectedAdvisory.knowledgeVersion}</span>
               </div>
-
             </div>
 
-            <div className="p-3 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
+            <div className="p-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
               <a
                 href="tel:18001801551"
-                className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5"
+                className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5"
               >
-                <Phone className="w-3 h-3" />
-                <span>{lang === 'hi' ? 'KVK वैज्ञानिक' : 'Call KVK Scientist'}</span>
+                <Phone className="w-3.5 h-3.5" />
+                <span>{isIndic ? 'KVK वैज्ञानिक से बात करें (1800-180-1551)' : 'Call KVK Scientist (1800-180-1551)'}</span>
               </a>
 
               <button
@@ -476,9 +583,9 @@ export default function AdvisoryList() {
                   AdvisoryService.stopSpeaking();
                   setIsSpeaking(false);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px]"
+                className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs"
               >
-                {lang === 'hi' ? 'बंद' : 'Close'}
+                {isIndic ? 'बंद करें' : 'Close'}
               </button>
             </div>
           </div>

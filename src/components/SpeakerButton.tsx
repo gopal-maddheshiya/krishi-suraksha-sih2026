@@ -144,7 +144,7 @@ export default function SpeakerButton({
   }, [text]);
 
   const handleSpeak = useCallback(() => {
-    if (!isSupported) return;
+    if (!isSupported || !text) return;
 
     // If currently speaking — stop
     if (isSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)) {

@@ -83,57 +83,69 @@ export default function ImpactMetrics() {
   return (
     <section 
       aria-label="SIH 2026 National Scale & Impact"
-      className="py-10 sm:py-14 bg-gradient-to-b from-stone-900 via-stone-950 to-stone-900 text-white rounded-3xl border border-stone-800 shadow-xl overflow-hidden relative"
+      className="py-10 sm:py-12 bg-gradient-to-br from-[#061813] via-[#0a231c] to-[#081210] text-white rounded-3xl premium-dark-bezel overflow-hidden relative"
     >
       {/* Background Decorative Ambient Orbs */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mt-20" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none -mb-20" />
 
-      <div className="relative w-full px-5 sm:px-8 lg:px-10">
+      <div className="relative w-full px-4 sm:px-6 lg:px-8">
         
         {/* National Banner Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-black uppercase tracking-wider shadow-xs">
-            <Award className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Digital Agriculture Mission • National Surveillance Architecture</span>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 pb-5 border-b border-white/10">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              <Award className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Digital Agriculture Mission · National Architecture</span>
+            </div>
+
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white leading-snug">
+              {lang === 'hi' 
+                ? 'भारतीय कृषि के लिए शून्य लागत, संप्रभु AI इंफ्रास्ट्रक्चर'
+                : 'Zero-Cost, Sovereign AI Infrastructure for Indian Agriculture'}
+            </h2>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
-            {lang === 'hi' 
-              ? 'भारतीय कृषि के लिए शून्य लागत, पूर्णतः सुरक्षित AI इंफ्रास्ट्रक्चर'
-              : 'Zero-Cost, Sovereign AI Infrastructure for Indian Agriculture'}
-          </h2>
-
-          <p className="text-xs sm:text-sm text-stone-300 font-medium leading-relaxed max-w-2xl mx-auto">
-            {lang === 'hi'
-              ? 'डिजिटल एग्रीकल्चर मिशन (MoA&FW) के उद्देश्यों के अनुरूप निर्मित—ओपन-सोर्स सैटेलाइट व भू-स्थानिक डेटा द्वारा प्रत्येक किसान को सशक्त बनाना।'
-              : 'Engineered for the Digital Agriculture Mission. Zero recurring license burden on the Government of India with 100% open-source spatial intelligence.'}
-          </p>
+          <div className="flex flex-col sm:items-end gap-3 max-w-md">
+            <p className="text-xs sm:text-sm text-stone-300 font-medium leading-relaxed sm:text-right">
+              {lang === 'hi'
+                ? 'डिजिटल एग्रीकल्चर मिशन (MoA&FW) के अनुरूप निर्मित—ओपन-सोर्स सैटेलाइट व भू-स्थानिक डेटा द्वारा प्रत्येक किसान को सशक्त बनाना।'
+                : 'Built for the Digital Agriculture Mission with 100% open-source spatial intelligence and zero licensing lock-in.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-sih-jury-tour'))}
+              className="self-start sm:self-end inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-stone-950 font-black text-xs ring-1 ring-white/25 shadow-sm transition-all active:scale-95 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-emerald-950" />
+              <span>{lang === 'hi' ? 'लाइव SIH डेमो टूर शुरू करें' : 'Launch SIH Demo Tour'}</span>
+            </button>
+          </div>
         </div>
 
-        {/* 4 Quantitative Impact Metric Cards with Animated Counters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* 4 Quantitative Impact Metrics (Open Hairline-Divided Grid) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x divide-white/10">
           {metrics.map((m, idx) => (
             <div 
               key={idx}
-              className="p-5 sm:p-6 rounded-2xl bg-stone-900/80 backdrop-blur-md border border-stone-800 hover:border-emerald-500/50 transition-all duration-300 flex flex-col justify-between space-y-3 group hover:shadow-lg hover:shadow-emerald-950/40"
+              className="lg:px-6 first:lg:pl-0 last:lg:pr-0 flex flex-col justify-between space-y-2.5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text text-transparent">
+                  <span className="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-emerald-200 via-teal-100 to-amber-100 bg-clip-text text-transparent">
                     <AnimatedCounter end={m.num} prefix={m.prefix} suffix={m.suffix} decimals={m.decimals} />
                   </span>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-800 text-emerald-400 border border-stone-700/60">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.07] text-emerald-200 ring-1 ring-white/10">
                     {m.badge}
                   </span>
                 </div>
 
-                <div className="text-sm font-black text-white mt-2 leading-snug">
+                <div className="text-sm font-bold text-white mt-2 leading-snug">
                   {m.label}
                 </div>
               </div>
 
-              <p className="text-[11px] text-stone-400 font-medium leading-relaxed pt-2 border-t border-stone-800">
+              <p className="text-xs text-stone-400 font-medium leading-relaxed">
                 {m.desc}
               </p>
             </div>
@@ -141,7 +153,7 @@ export default function ImpactMetrics() {
         </div>
 
         {/* Technology Stack & Government Standards Footer Strip */}
-        <div className="mt-10 pt-6 border-t border-stone-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-400">
+        <div className="mt-10 pt-6 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs text-stone-400">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             <span className="font-bold text-stone-300">

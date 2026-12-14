@@ -137,16 +137,18 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
         isHealthy: false,
         isSupportedCrop: true,
         primaryPrediction: {
-          diseaseId: 'tomato_early_blight',
           diseaseName: lang === 'hi' ? 'Tomato Early Blight (अगेती झुलसा)' : lang === 'mr' ? 'टोमॅटो लवकर येणारा करपा' : 'Tomato Early Blight',
           scientificName: 'Alternaria solani',
-          confidenceScore: 0.964,
+          category: 'fungal',
+          confidencePercentage: 96.4,
+          confidenceRating: 'high',
         },
         alternativePredictions: [
           {
-            diseaseId: 'septoria_leaf_spot',
             diseaseName: 'Septoria Leaf Spot',
-            confidenceScore: 0.036,
+            category: 'fungal',
+            confidencePercentage: 3.6,
+            confidenceRating: 'low',
           }
         ],
         overallConfidenceScore: 96.4,
@@ -510,50 +512,47 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
   return (
     <div 
       id="scanner-section"
-      className="relative bg-white/90 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 border border-stone-200/60 shadow-[0_4px_30px_rgba(0,0,0,0.03)] overflow-hidden"
+      className={
+        imagePreview
+          ? 'relative bg-white rounded-3xl p-4 sm:p-6 lg:p-8 border border-stone-900/[0.075] shadow-premium overflow-hidden'
+          : 'relative space-y-5'
+      }
     >
       
       {/* 1. SECTION HEADER (Shown only when awaiting upload; hidden when diagnosis results are active to keep all ICAR dosages visible) */}
       {!diagnosis && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pb-3.5 border-b border-stone-100">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 flex-wrap mb-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80">
-                <Camera className="w-3.5 h-3.5 text-emerald-700" />
-                <span>{t('upload_title')}</span>
-              </div>
-              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full border border-stone-200 shadow-2xs">
-                <span>📶 {lang === 'hi' ? '100% ऑफलाइन रेडी' : lang === 'mr' ? '100% ऑफलाइन तयार' : '100% Offline Ready'}</span>
-              </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900 bg-emerald-950/[0.045] px-3 py-1 rounded-full ring-1 ring-emerald-700/15 mb-2">
+              <Camera className="w-3.5 h-3.5 text-emerald-700" />
+              <span>{t('upload_title')}</span>
             </div>
-            <h2 className="text-lg sm:text-xl lg:text-2xl font-black text-stone-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
               {t('upload_subtitle')}
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-stone-500 hidden sm:inline">
+          <div className="flex items-center gap-2 self-stretch sm:self-auto">
+            <label className="text-xs font-semibold text-stone-500 hidden sm:inline">
               {lang === 'hi' ? 'फसल चुनें:' : 'Crop:'}
             </label>
-            <div className="relative">
-              <select
-                value={cropContext.cropName}
-                onChange={(e) => setCropContext((prev) => ({ ...prev, cropName: e.target.value }))}
-                className="px-3 py-1.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-xs font-bold text-emerald-900 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
-              >
-                <option value="Auto-Detect">{lang === 'hi' ? '🔍 ऑटो पहचान (कोई भी फसल/फल)' : '🔍 Auto-Detect Any Plant/Fruit'}</option>
-                <option value="Guava">{lang === 'hi' ? 'अमरूद (Guava)' : 'Guava'}</option>
-                <option value="Tomato">{lang === 'hi' ? 'टमाटर (Tomato)' : 'Tomato'}</option>
-                <option value="Cotton">{lang === 'hi' ? 'कपास (Cotton)' : 'Cotton'}</option>
-                <option value="Rice">{lang === 'hi' ? 'धान (Rice Paddy)' : 'Rice Paddy'}</option>
-                <option value="Soybean">{lang === 'hi' ? 'सोयाबीन (Soybean)' : 'Soybean'}</option>
-                <option value="Chilli">{lang === 'hi' ? 'मिर्च (Chilli)' : 'Chilli'}</option>
-                <option value="Potato">{lang === 'hi' ? 'आलू (Potato)' : 'Potato'}</option>
-                <option value="Wheat">{lang === 'hi' ? 'गेहूं (Wheat)' : 'Wheat'}</option>
-                <option value="Onion">{lang === 'hi' ? 'प्याज (Onion)' : 'Onion'}</option>
-                <option value="Mango">{lang === 'hi' ? 'आम (Mango)' : 'Mango'}</option>
-              </select>
-            </div>
+            <select
+              value={cropContext.cropName}
+              onChange={(e) => setCropContext((prev) => ({ ...prev, cropName: e.target.value }))}
+              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white ring-1 ring-stone-900/[0.08] text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer shadow-2xs"
+            >
+              <option value="Auto-Detect">{lang === 'hi' ? 'ऑटो पहचान (कोई भी फसल)' : 'Auto-Detect Any Plant'}</option>
+              <option value="Guava">{lang === 'hi' ? 'अमरूद (Guava)' : 'Guava'}</option>
+              <option value="Tomato">{lang === 'hi' ? 'टमाटर (Tomato)' : 'Tomato'}</option>
+              <option value="Cotton">{lang === 'hi' ? 'कपास (Cotton)' : 'Cotton'}</option>
+              <option value="Rice">{lang === 'hi' ? 'धान (Rice Paddy)' : 'Rice Paddy'}</option>
+              <option value="Soybean">{lang === 'hi' ? 'सोयाबीन (Soybean)' : 'Soybean'}</option>
+              <option value="Chilli">{lang === 'hi' ? 'मिर्च (Chilli)' : 'Chilli'}</option>
+              <option value="Potato">{lang === 'hi' ? 'आलू (Potato)' : 'Potato'}</option>
+              <option value="Wheat">{lang === 'hi' ? 'गेहूं (Wheat)' : 'Wheat'}</option>
+              <option value="Onion">{lang === 'hi' ? 'प्याज (Onion)' : 'Onion'}</option>
+              <option value="Mango">{lang === 'hi' ? 'आम (Mango)' : 'Mango'}</option>
+            </select>
           </div>
         </div>
       )}
@@ -569,92 +568,96 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
       {/* VIEW A: UPLOAD / CAMERA CAPTURE ZONE (When no image selected) */}
       {/* ============================================================= */}
       {!imagePreview ? (
-        <div className="mt-4 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           
-          {/* Main Dropzone Card (Compact) */}
-          <div className="rounded-2xl border-2 border-dashed border-emerald-300/70 hover:border-emerald-500 bg-gradient-to-b from-emerald-50/30 via-white to-stone-50/20 p-5 sm:p-7 text-center space-y-3 transition-all duration-300 group shadow-xs">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto border border-emerald-200/80 shadow-xs">
+          {/* LEFT (7 cols): Single Primary Upload Dropzone Card */}
+          <div className="lg:col-span-7 rounded-3xl border-2 border-dashed border-emerald-600/50 hover:border-emerald-700 bg-gradient-to-b from-white via-[#fafdfb] to-[#e9f5ee] p-7 sm:p-10 flex flex-col items-center justify-center text-center space-y-4 transition-all duration-200 shadow-[0_8px_24px_-6px_rgba(6,78,59,0.09)] hover:shadow-[0_14px_34px_-8px_rgba(6,78,59,0.15)]">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/[0.09] text-emerald-800 flex items-center justify-center ring-1 ring-emerald-600/15">
               <Camera className="w-6 h-6 stroke-[2.2]" />
             </div>
 
             <div>
-              <h3 className="text-base sm:text-lg font-black text-stone-900">
+              <h3 className="text-base sm:text-lg font-extrabold text-stone-900">
                 {t('qs_step1_title')}
               </h3>
-              <p className="text-xs text-stone-600 mt-0.5 max-w-md mx-auto font-medium">
+              <p className="text-xs sm:text-sm text-stone-500 mt-1 max-w-md mx-auto font-medium">
                 {t('qs_step1_text')}
               </p>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+            {/* Clean Action Row */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-black text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 active:scale-95"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-900 hover:to-teal-900 text-white font-bold text-xs sm:text-sm ring-1 ring-emerald-950/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_12px_-2px_rgba(6,78,59,0.28)] transition-all flex items-center justify-center gap-2 active:scale-95"
               >
-                <Camera className="w-4 h-4 stroke-[2.5]" />
+                <Camera className="w-4 h-4 stroke-[2.4]" />
                 <span>{t('chat_attach')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-800 font-black text-xs sm:text-sm border border-stone-200 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-2xs"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-stone-50 text-stone-800 font-bold text-xs sm:text-sm ring-1 ring-stone-900/[0.08] shadow-2xs transition-all flex items-center justify-center gap-2 active:scale-95"
               >
                 <ImageIcon className="w-4 h-4 text-stone-500" />
-                <span>{t('upload_drag')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => triggerSimulatedScan('Tomato')}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-black text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 active:scale-95 border border-emerald-400/40"
-              >
-                <Sparkles className="w-4 h-4 text-emerald-200 animate-pulse" />
-                <span>{lang === 'hi' ? '✨ ऑटो AI स्कैन चलाएं (Live Demo)' : '✨ Watch Live AI Scan Demo'}</span>
+                <span>{lang === 'hi' ? 'गैलरी से चुनें' : lang === 'mr' ? 'गॅलरीतून निवडा' : 'Upload from Gallery'}</span>
               </button>
             </div>
           </div>
 
-          {/* Quick 1-Tap Sample Demos */}
-          <div className="pt-1">
-            <div className="text-xs font-bold text-stone-500 mb-2.5 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>{t('qs_step2_title')}:</span>
+          {/* RIGHT (5 cols): Grounded Diagnostic Steps Card */}
+          <div className="lg:col-span-5 premium-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+            <div className="space-y-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                {lang === 'hi' ? '3-सेकंड AI जांच प्रक्रिया' : 'What AI Diagnoses in 3 Seconds'}
+              </div>
+
+              <div className="divide-y divide-stone-900/[0.06]">
+                {[
+                  {
+                    icon: Eye,
+                    title: lang === 'hi' ? 'रोग और कीट की सटीक पहचान' : 'Pathogen & Pest Lesion Detection',
+                    desc: lang === 'hi' ? '98%+ सटीकता के साथ कवक, बैक्टीरिया व सुंडी की जांच' : 'Identifies fungal, bacterial, viral & pest symptoms',
+                  },
+                  {
+                    icon: FlaskConical,
+                    title: lang === 'hi' ? 'ICAR प्रमाणित दवा व जैविक मात्रा' : 'ICAR Chemical & Organic Dosage',
+                    desc: lang === 'hi' ? 'प्रति लीटर व प्रति एकड़ सटीक छिड़काव अनुपात' : 'Exact g/L & ml/L prescriptions with bio-remedies',
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: lang === 'hi' ? 'सुरक्षित स्प्रे समय व बीमा सहायता' : 'Spray Safety Window & PMFBY Aid',
+                    desc: lang === 'hi' ? 'हवा-बारिश चेतावनी, PHI और 72h फसल बीमा गाइड' : 'Weather-safe timing, harvest intervals & claim help',
+                  },
+                ].map((step, i) => {
+                  const StepIcon = step.icon;
+                  return (
+                    <div key={i} className="flex items-start gap-3.5 py-3 first:pt-0 last:pb-0">
+                      <div className="w-8 h-8 rounded-xl bg-emerald-500/[0.08] ring-1 ring-emerald-600/15 text-emerald-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <StepIcon className="w-4 h-4 stroke-[2.2]" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-stone-900">{step.title}</div>
+                        <div className="text-xs text-stone-500 mt-0.5 leading-relaxed">{step.desc}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {[
-                { name: `${getLocalizedCropName('Tomato', lang)} (Blight)`, img: '/images/sample-tomato.jpg', crop: 'Tomato' },
-                { name: `${getLocalizedCropName('Cotton', lang)} (Bollworm)`, img: '/images/sample-cotton.jpg', crop: 'Cotton' },
-                { name: `${getLocalizedCropName('Rice', lang)} (Blast)`, img: '/images/sample-rice.jpg', crop: 'Rice' },
-                { name: `${getLocalizedCropName('Soybean', lang)} (Rust)`, img: '/images/sample-soybean.jpg', crop: 'Soybean' },
-              ].map((s) => (
-                <button
-                  key={s.name}
-                  type="button"
-                  onClick={async () => {
-                    setImagePreview(s.img);
-                    setCropContext((prev) => ({ ...prev, cropName: s.crop }));
-                    try {
-                      const res = await fetch(s.img);
-                      const blob = await res.blob();
-                      const file = new File([blob], `${s.crop}_sample.jpg`, { type: 'image/jpeg' });
-                      setImageFile(file);
-                    } catch {}
-                  }}
-                  className="p-3 rounded-2xl bg-stone-50 hover:bg-emerald-50/70 border border-stone-200 hover:border-emerald-300 text-left transition-all flex items-center gap-3 group active:scale-95 shadow-2xs"
-                >
-                  <img src={s.img} alt={s.name} className="w-11 h-11 rounded-xl object-cover border border-stone-200 group-hover:scale-105 transition-transform flex-shrink-0" />
-                  <div className="truncate min-w-0">
-                    <span className="text-xs font-black text-stone-900 block truncate">{s.name}</span>
-                    <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-0.5 mt-0.5">
-                      {t('home_check_crop')} <ArrowRight className="w-3 h-3" />
-                    </span>
-                  </div>
-                </button>
-              ))}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => triggerSimulatedScan('Tomato')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50/80 hover:bg-emerald-100/80 text-emerald-900 font-bold text-xs ring-1 ring-emerald-700/15 shadow-2xs transition-all active:scale-[0.98]"
+              >
+                <Sparkles className="w-4 h-4 text-emerald-700" />
+                <span>{lang === 'hi' ? 'लाइव AI स्कैन डेमो चलाएं' : 'Try Live AI Demo Scan'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
 
@@ -708,7 +711,7 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
                       <div className="absolute top-[26%] left-[22%] w-[56%] h-[48%] border-2 border-dashed border-emerald-400 bg-emerald-500/15 rounded-xl animate-pulse flex flex-col justify-between p-2 shadow-[0_0_20px_rgba(16,185,129,0.35)]">
                         <span className="text-[10px] font-black uppercase text-white bg-emerald-700/90 px-2 py-0.5 rounded shadow self-start flex items-center gap-1">
                           <Sparkles className="w-3 h-3 text-emerald-200" />
-                          Alternaria Lesion (96.4%)
+                          {localizedCrop} Vision Scan
                         </span>
                         <span className="text-[9px] font-mono text-emerald-200 self-end bg-black/70 px-1.5 py-0.5 rounded">
                           x: 22% y: 26% • ICAR Verified
@@ -766,7 +769,7 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
             <div id="tour-diagnosis-result" className="space-y-4 animate-in fade-in duration-300 scroll-mt-20">
               
               {/* UNIFIED COMPACT DIAGNOSTIC BANNER */}
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-stone-900 via-stone-950 to-stone-900 text-white border border-emerald-500/50 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#091c16] via-[#0e2920] to-[#0a1d17] text-white premium-dark-bezel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative flex-shrink-0">
                     <img 
@@ -819,8 +822,8 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
                 {/* ----------------------------------------------------------- */}
                 {/* COLUMN 1: DYNAMIC ICAR PRESCRIPTION FROM AI (5 COLS)        */}
                 {/* ----------------------------------------------------------- */}
-                <div id="tour-icar-prescription" className="lg:col-span-5 bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 p-4 sm:p-5 shadow-xs space-y-3.5 scroll-mt-24">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-stone-100">
+                <div id="tour-icar-prescription" className="lg:col-span-5 premium-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-3.5 scroll-mt-24">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-stone-900/[0.06]">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
                         <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
@@ -848,7 +851,7 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
                     </p>
                   </div>
 
-                  <div className="border-t border-stone-100" />
+                  <div className="border-t border-stone-900/[0.06]" />
 
                   {/* Biological Treatment */}
                   <div className="space-y-1">
@@ -864,10 +867,10 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
                     </p>
                   </div>
 
-                  <div className="border-t border-stone-100" />
+                  <div className="border-t border-stone-900/[0.06]" />
 
                   {/* Spray Timing Window */}
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/60 space-y-1">
+                  <div className="p-3 rounded-xl bg-amber-50/60 ring-1 ring-amber-600/15 space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-amber-950 text-xs">
                       <Clock className="w-3.5 h-3.5 text-amber-700 flex-shrink-0" />
                       <span>{getCommonLabel('bestSprayWindow', lang)}</span>
@@ -880,8 +883,8 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
                   </div>
 
                   {/* ICAR Official Bulletin Reference & 1-Tap Free KVK Helpline */}
-                  <div className="pt-2 border-t border-stone-100 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/70 text-stone-600">
+                  <div className="pt-2 border-t border-stone-900/[0.06] space-y-2">
+                    <div className="flex items-center justify-between text-[11px] bg-stone-50/90 px-3 py-1.5 rounded-xl ring-1 ring-stone-900/[0.06] text-stone-600">
                       <span className="flex items-center gap-1 text-emerald-800 font-bold">
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
                         {lang === 'hi' ? 'मानक संदर्भ:' : lang === 'mr' ? 'प्रमाणित संदर्भ:' : 'Standard Protocol:'}
@@ -891,14 +894,14 @@ export default function ImageUpload({ onNavigateToHistory }: ImageUploadProps) {
 
                     <a
                       href="tel:18001801551"
-                      className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-50/80 hover:bg-emerald-100/90 border border-emerald-200/80 text-emerald-900 text-xs font-bold transition-all active:scale-98 shadow-2xs group"
+                      className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-50/75 hover:bg-emerald-100/85 ring-1 ring-emerald-700/15 text-emerald-900 text-xs font-bold transition-all active:scale-98 shadow-2xs group"
                     >
                       <PhoneCall className="w-3.5 h-3.5 text-emerald-700 group-hover:rotate-12 transition-transform" />
                       <span>{lang === 'hi' ? '📞 KVK / किसान कॉल सेंटर (1800-180-1551)' : lang === 'mr' ? '📞 KVK / किसान कॉल सेंटर (1800-180-1551)' : '📞 Free KVK Helpline (1800-180-1551)'}</span>
                     </a>
 
                     {/* PM Fasal Bima Yojana (PMFBY) Claim Intimation Link */}
-                    <div id="tour-pmfby-card" className="p-2.5 rounded-xl bg-gradient-to-r from-amber-50 to-amber-100/70 border border-amber-300 flex items-center justify-between gap-2 shadow-2xs">
+                    <div id="tour-pmfby-card" className="p-2.5 rounded-xl bg-gradient-to-r from-amber-50/90 to-amber-100/55 ring-1 ring-amber-600/20 flex items-center justify-between gap-2 shadow-2xs">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-xs shadow-2xs">
                           🛡️

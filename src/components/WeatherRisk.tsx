@@ -26,9 +26,9 @@ const DEFAULT_INITIAL_WEATHER: WeatherDataBundle = {
   location: {
     latitude: 16.8524,
     longitude: 74.5815,
-    placeName: 'Sangli, Maharashtra',
     district: 'Sangli',
     state: 'Maharashtra',
+    source: 'fallback_default',
   },
   current: {
     temperatureC: 28,
@@ -39,57 +39,64 @@ const DEFAULT_INITIAL_WEATHER: WeatherDataBundle = {
     windDirectionDeg: 240,
     wmoWeatherCode: 1,
     weatherConditionText: 'Mainly Clear',
-    timestampIso: new Date().toISOString(),
+    observationTimeIso: new Date().toISOString(),
   },
   forecast: [
     {
-      dateIso: new Date().toISOString().split('T')[0],
-      tempMaxC: 32,
-      tempMinC: 21,
+      date: new Date().toISOString().split('T')[0],
+      maxTempC: 32,
+      minTempC: 21,
       precipitationSumMm: 0,
-      precipitationProbabilityMaxPct: 10,
-      windSpeedMaxKmh: 14,
+      precipitationProbabilityPct: 10,
+      maxWindSpeedKmh: 14,
       wmoWeatherCode: 1,
       weatherConditionText: 'Mainly Clear',
+      fungalRisk: 'low',
     },
     {
-      dateIso: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-      tempMaxC: 31,
-      tempMinC: 22,
+      date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+      maxTempC: 31,
+      minTempC: 22,
       precipitationSumMm: 0.2,
-      precipitationProbabilityMaxPct: 20,
-      windSpeedMaxKmh: 12,
+      precipitationProbabilityPct: 20,
+      maxWindSpeedKmh: 12,
       wmoWeatherCode: 2,
       weatherConditionText: 'Partly Cloudy',
+      fungalRisk: 'low',
     },
     {
-      dateIso: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
-      tempMaxC: 30,
-      tempMinC: 21,
+      date: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
+      maxTempC: 30,
+      minTempC: 21,
       precipitationSumMm: 1.5,
-      precipitationProbabilityMaxPct: 45,
-      windSpeedMaxKmh: 16,
+      precipitationProbabilityPct: 45,
+      maxWindSpeedKmh: 16,
       wmoWeatherCode: 61,
       weatherConditionText: 'Light Rain',
+      fungalRisk: 'moderate',
     },
     {
-      dateIso: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
-      tempMaxC: 29,
-      tempMinC: 20,
+      date: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
+      maxTempC: 29,
+      minTempC: 20,
       precipitationSumMm: 0,
-      precipitationProbabilityMaxPct: 15,
-      windSpeedMaxKmh: 10,
+      precipitationProbabilityPct: 15,
+      maxWindSpeedKmh: 10,
       wmoWeatherCode: 1,
       weatherConditionText: 'Sunny',
+      fungalRisk: 'low',
     },
   ],
   riskAssessment: {
-    riskLevel: 'low',
+    overallRisk: 'low',
     primaryRiskFactor: 'Optimal spraying conditions',
-    diseaseFavorableConditions: ['Early Blight risk low due to moderate humidity'],
+    primaryRiskFactorHi: 'छिड़काव के लिए अनुकूल मौसम',
+    primaryRiskFactorMr: 'फवारणीसाठी अनुकूल हवामान',
     actionableAdvice: 'Safe to spray foliar chemicals today after 4:00 PM.',
+    actionableAdviceHi: 'आज शाम 4:00 बजे के बाद कीटनाशक छिड़काव सुरक्षित है।',
+    actionableAdviceMr: 'आज संध्याकाळी 4:00 नंतर फवारणी करणे सुरक्षित आहे.',
   },
-  fetchedAtIso: new Date().toISOString(),
+  fetchedAt: new Date().toISOString(),
   sourceAttribution: 'Open-Meteo & IMD Agri-Met',
 };
 
@@ -362,18 +369,18 @@ export default function WeatherRisk() {
   const forecastDays = getDayNames(lang);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 max-w-6xl mx-auto py-2">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full py-2">
       
       {/* ============================================================= */}
       {/* 1. TOP HEADER & LOCATION SWITCHER                             */}
       {/* ============================================================= */}
-      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+      <div className="premium-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center flex-shrink-0 border border-sky-100 shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-sky-500/[0.09] text-sky-700 flex items-center justify-center flex-shrink-0 ring-1 ring-sky-600/15">
             <CloudRain className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mb-1 border border-emerald-200/60">
+            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-900 bg-emerald-950/[0.045] px-2.5 py-0.5 rounded-full inline-block mb-1 ring-1 ring-emerald-700/15">
               {t('home_weather_today')}
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight leading-snug">
@@ -502,12 +509,12 @@ export default function WeatherRisk() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             
             {/* 1. Temperature */}
-            <div className="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs flex flex-col justify-between">
+            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
                   {t('weather_temp')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-100">
+                <div className="w-9 h-9 rounded-2xl bg-amber-500/[0.09] text-amber-700 flex items-center justify-center ring-1 ring-amber-600/15">
                   <Thermometer className="w-4 h-4 stroke-[2.2]" />
                 </div>
               </div>
@@ -523,12 +530,12 @@ export default function WeatherRisk() {
             </div>
 
             {/* 2. Humidity */}
-            <div className="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs flex flex-col justify-between">
+            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
                   {t('weather_humidity')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center border border-sky-100">
+                <div className="w-9 h-9 rounded-2xl bg-sky-500/[0.09] text-sky-700 flex items-center justify-center ring-1 ring-sky-600/15">
                   <Droplets className="w-4 h-4 stroke-[2.2]" />
                 </div>
               </div>
@@ -548,12 +555,12 @@ export default function WeatherRisk() {
             </div>
 
             {/* 3. Precipitation */}
-            <div className="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs flex flex-col justify-between">
+            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
                   {t('weather_rainfall')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-100">
+                <div className="w-9 h-9 rounded-2xl bg-blue-500/[0.09] text-blue-700 flex items-center justify-center ring-1 ring-blue-600/15">
                   <CloudRain className="w-4 h-4 stroke-[2.2]" />
                 </div>
               </div>
@@ -571,12 +578,12 @@ export default function WeatherRisk() {
             </div>
 
             {/* 4. Wind Speed */}
-            <div className="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs flex flex-col justify-between">
+            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
                   {t('weather_wind')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-100">
+                <div className="w-9 h-9 rounded-2xl bg-teal-500/[0.09] text-teal-700 flex items-center justify-center ring-1 ring-teal-600/15">
                   <Wind className="w-4 h-4 stroke-[2.2]" />
                 </div>
               </div>
@@ -767,28 +774,38 @@ export default function WeatherRisk() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-              {forecastDays.map((dayName, i) => (
-                <div
-                  key={i}
-                  className={`p-3.5 rounded-2xl border text-center space-y-2 transition-all ${
-                    i === 0 
-                      ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-600/20' 
-                      : 'bg-stone-50/60 border-stone-200'
-                  }`}
-                >
-                  <div className="text-xs font-black text-stone-700">{dayName}</div>
-                  <div className="text-base font-black text-stone-900 tabular-nums">
-                    {Math.round(weatherData.current.temperatureC + (i === 1 ? 1 : i === 2 ? -1 : 0))}°C
+              {forecastDays.map((dayName, i) => {
+                const dayForecast = weatherData.forecast[i];
+                const dayTemp = dayForecast?.maxTempC != null
+                  ? Math.round(dayForecast.maxTempC)
+                  : Math.round(weatherData.current.temperatureC + (i % 2 === 0 ? 0 : 1));
+                const rainProb = dayForecast?.precipitationProbabilityPct ?? (i === 2 ? 40 : 10);
+                const dayWind = Math.round(dayForecast?.maxWindSpeedKmh ?? weatherData.current.windSpeedKmh);
+                const isDaySafe = rainProb < 40 && dayWind < 18;
+
+                return (
+                  <div
+                    key={i}
+                    className={`p-3.5 rounded-2xl border text-center space-y-2 transition-all ${
+                      i === 0
+                        ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-600/20'
+                        : 'bg-stone-50/60 border-stone-200'
+                    }`}
+                  >
+                    <div className="text-xs font-black text-stone-700">{dayName}</div>
+                    <div className="text-base font-black text-stone-900 tabular-nums">
+                      {dayTemp}°C
+                    </div>
+                    <div className="text-[10px] text-stone-500 font-bold">🌧️ {rainProb}%</div>
+                    <div className="text-[10px] text-stone-500 font-medium">💨 {dayWind} km/h</div>
+                    <div className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full inline-block ${
+                      isDaySafe ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                    }`}>
+                      {isDaySafe ? (lang === 'hi' ? '✓ सुरक्षित' : '✓ Safe') : (lang === 'hi' ? '⚠️ टालें' : '⚠️ Caution')}
+                    </div>
                   </div>
-                  <div className="text-[10px] text-stone-500 font-bold">🌧️ {i === 3 ? '60%' : '0%'}</div>
-                  <div className="text-[10px] text-stone-500 font-medium">💨 {Math.round(weatherData.current.windSpeedKmh)} km/h</div>
-                  <div className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full inline-block ${
-                    i !== 3 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                  }`}>
-                    {i !== 3 ? '✓ Safe' : '⚠️ Postpone'}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

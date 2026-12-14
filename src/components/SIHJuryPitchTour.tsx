@@ -376,7 +376,7 @@ export default function SIHJuryPitchTour({ isOpen, onClose, onNavigateToSection 
       {/* 1. DYNAMIC ANIMATED POINTER BEACON (Points Directly to Current Feature) */}
       {spotlightRect && (
         <div 
-          className="fixed z-50 pointer-events-none transition-all duration-300 ease-out animate-in fade-in"
+          className="fixed z-[60] pointer-events-none transition-all duration-300 ease-out animate-in fade-in"
           style={{
             top: Math.max(68, Math.min(window.innerHeight - 130, spotlightRect.top - 42)),
             left: Math.max(160, Math.min(window.innerWidth - 160, spotlightRect.left + (spotlightRect.width / 2))),
@@ -391,7 +391,7 @@ export default function SIHJuryPitchTour({ isOpen, onClose, onNavigateToSection 
       )}
 
       {/* 2. COMPACT FLOATING TOUR DIRECTOR HUD */}
-      <div className="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-50 w-[96%] max-w-5xl animate-in slide-in-from-bottom-3 duration-200 pointer-events-auto select-none">
+      <div className="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[96%] max-w-5xl animate-in slide-in-from-bottom-3 duration-200 pointer-events-auto select-none">
       
       <div className="bg-stone-950/95 backdrop-blur-2xl text-white rounded-2xl sm:rounded-3xl border border-emerald-500/50 shadow-[0_8px_32px_rgba(0,0,0,0.7),0_0_25px_rgba(16,185,129,0.25)] overflow-hidden">
         

@@ -718,8 +718,8 @@ export default function AICropDoctor() {
                 }
               : undefined
           }
-          className={`fixed z-40 bottom-20 md:bottom-6 right-3 sm:right-6 flex items-center justify-center gap-2 p-2.5 sm:px-3.5 sm:py-2 rounded-full bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-900 hover:to-teal-900 text-white shadow-xl hover:shadow-2xl select-none touch-none cursor-grab active:cursor-grabbing border border-emerald-400/40 ring-2 ring-emerald-500/20 ${
-            isBtnDragging ? 'ring-emerald-400 scale-105 shadow-2xl opacity-95' : 'transition-transform active:scale-95'
+          className={`fixed z-[45] bottom-24 lg:bottom-6 right-3 sm:right-5 flex items-center justify-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-900 hover:to-teal-900 text-white shadow-[0_10px_28px_-6px_rgba(6,78,59,0.45)] hover:shadow-xl select-none touch-none cursor-grab active:cursor-grabbing ring-1 ring-emerald-300/30 ${
+            isBtnDragging ? 'ring-2 ring-emerald-400 scale-105 shadow-2xl opacity-95' : 'transition-all active:scale-95'
           }`}
           aria-label="Open CropHealth AI Advisor"
           title="स्क्रीन पर कहीं भी घुमाएं (Drag anywhere on screen) या टैप करें"
@@ -755,7 +755,7 @@ export default function AICropDoctor() {
                 }
               : undefined
           }
-          className={`fixed z-[1000] w-[calc(100vw-24px)] max-w-[430px] h-[560px] max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 ${
+          className={`fixed z-[90] w-[calc(100vw-24px)] max-w-[430px] h-[560px] max-h-[85vh] bg-white rounded-3xl shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] ring-1 ring-black/10 flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 ${
             isDragging ? 'select-none ring-2 ring-emerald-500/50 shadow-emerald-950/40 opacity-95' : ''
           }`}
         >
@@ -871,7 +871,7 @@ export default function AICropDoctor() {
           </div>
 
           {/* Messages Body */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-stone-50/70">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3.5 bg-stone-50/70">
             {messages.map((msg, idx) => (
               <div
                 key={idx}

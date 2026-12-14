@@ -170,20 +170,27 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
 
   const allFarms = [...getCustomFarms(), ...defaultFarms.filter(df => !getCustomFarms().some((cf: any) => cf.id === df.id))];
 
-  // Resolve Real Photo from Latest Scan or Active Crop
-  const getRecentCropImage = () => {
-    if (recentScan?.images?.[0]?.storage_path) {
-      return recentScan.images[0].storage_path;
-    }
-    if (latestObservation?.images?.[0]?.storage_path) {
-      return latestObservation.images[0].storage_path;
-    }
-    const cLower = rawCropName.toLowerCase();
+  // Resolve Real Photo from Latest Scan or Active Crop (guaranteed valid local fallback)
+  const getCropFallbackImage = (cName: string) => {
+    const cLower = cName.toLowerCase();
     if (cLower.includes('tomato') || cLower.includes('टमाटर') || cLower.includes('टोमॅटो')) return '/images/sample-tomato.jpg';
     if (cLower.includes('rice') || cLower.includes('धान') || cLower.includes('भात')) return '/images/sample-rice.jpg';
     if (cLower.includes('soybean') || cLower.includes('सोयाबीन')) return '/images/sample-soybean.jpg';
-    if (cLower.includes('cotton') || cLower.includes('कपास') || cLower.includes('कापूस')) return '/images/sample-cotton.jpg';
     return '/images/sample-cotton.jpg';
+  };
+
+  const fallbackCropImage = getCropFallbackImage(rawCropName);
+
+  const getRecentCropImage = () => {
+    const scanImg = recentScan?.images?.[0]?.storage_path;
+    if (scanImg && (scanImg.startsWith('data:') || scanImg.startsWith('/'))) {
+      return scanImg;
+    }
+    const obsImg = latestObservation?.images?.[0]?.storage_path;
+    if (obsImg && (obsImg.startsWith('data:') || obsImg.startsWith('/'))) {
+      return obsImg;
+    }
+    return fallbackCropImage;
   };
 
   const cropImageUrl = getRecentCropImage();
@@ -414,8 +421,10 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
   return (
     <section 
       aria-label="Farm Overview & Hero Command Center"
-      className="relative bg-white/90 backdrop-blur-xl rounded-3xl border border-stone-200/60 shadow-[0_4px_30px_rgba(0,0,0,0.03)] overflow-hidden"
+      className="relative w-full bg-gradient-to-b from-[#dbeae2] via-[#e6f0ea] to-[#edf2ee] border-b border-emerald-900/10"
     >
+      {/* Subtle Ambient Hero Highlight */}
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
       {/* Hidden Camera / File Input for 1-Tap Direct Scan */}
       <input
         ref={heroCameraInputRef}
@@ -426,30 +435,26 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
         onChange={handleHeroFileCaptured}
       />
 
-      {/* Organic lighting decorative glow */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-radial from-emerald-100/40 via-teal-50/20 to-transparent pointer-events-none rounded-full blur-2xl -mr-20 -mt-20" />
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-radial from-amber-100/20 via-transparent to-transparent pointer-events-none rounded-full blur-xl -ml-16 -mb-16" />
-
-      <div className="relative p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
+      <div className="relative space-y-6 sm:space-y-7">
 
         {/* ============================================================= */}
-        {/* 1. TOP UNIFIED COMMAND BAR: GREETING + PLOT SWITCHER          */}
+        {/* 1. TOP UNIFIED COMMAND BAR (OPEN HAIRLINE STRIP)             */}
         {/* ============================================================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-emerald-900/10">
           
           {/* Greeting & Farmer Identity */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white flex items-center justify-center font-bold flex-shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-800 to-teal-700 ring-1 ring-emerald-950/15 text-white flex items-center justify-center flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(6,78,59,0.18)]">
               <Sprout className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
-              <div className="text-xs font-bold text-stone-500 flex items-center gap-1.5">
-                <span>{greeting}, {farmerName || (lang === 'hi' ? 'किसान मित्र' : 'Farmer Friend')}</span>
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="text-xs font-semibold text-stone-500 flex items-center gap-1.5">
+                <span>{greeting}, {farmerName || (lang === 'hi' ? 'किसान मित्र' : 'Kisan Mitra')}</span>
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
               </div>
               <div className="text-sm font-black text-stone-900 flex items-center gap-1.5 mt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
-                <span className="truncate">{district}, {state} • {farmArea} {t('home_acres') || 'Acres'}</span>
+                <span className="truncate">{district}, {state} · {farmArea} {t('home_acres') || 'Acres'}</span>
               </div>
             </div>
           </div>
@@ -459,26 +464,26 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
             <button
               type="button"
               onClick={() => setFarmDropdownOpen(!farmDropdownOpen)}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/90 text-stone-800 text-xs font-bold transition-all shadow-2xs group"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white ring-1 ring-stone-900/[0.08] hover:ring-emerald-700/25 text-stone-800 text-xs font-bold shadow-2xs transition-all group"
               aria-haspopup="menu"
               aria-expanded={farmDropdownOpen}
               title="Click to Switch Farm Plot"
             >
               <Tractor className="w-3.5 h-3.5 text-emerald-700" />
               <span className="truncate max-w-[140px] font-black">{farmName}</span>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">
+              <span className="text-[10px] bg-emerald-50 text-emerald-800 ring-1 ring-emerald-700/15 px-1.5 py-0.5 rounded font-bold">
                 {cropName}
               </span>
               <ChevronDown className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${farmDropdownOpen ? 'rotate-180 text-emerald-700' : ''}`} />
             </button>
 
             {farmDropdownOpen && (
-              <div className="absolute right-0 sm:left-auto top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-stone-200 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-stone-400 border-b border-stone-100 flex items-center justify-between">
+              <div className="absolute right-0 sm:left-auto top-full mt-2 w-72 bg-white rounded-2xl shadow-[0_18px_42px_-10px_rgba(15,23,42,0.18)] border border-stone-900/[0.08] p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-stone-400 border-b border-stone-900/[0.06] flex items-center justify-between">
                   <span>{lang === 'hi' ? 'पंजीकृत खेत (Plots)' : 'Registered Farm Plots'}</span>
                   <span className="text-emerald-700 font-bold">{allFarms.length}</span>
                 </div>
-                <div className="py-1 space-y-1 max-h-60 overflow-y-auto">
+                <div className="py-1 space-y-1 max-h-60 overflow-y-auto overscroll-contain">
                   {allFarms.map((farm) => {
                     const isSelected = activeFarm?.id === farm.id;
                     const fCropName = getLocalizedCropName(farm.crop?.name, lang);
@@ -498,7 +503,7 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
                       >
                         <div className="truncate">
                           <div className="font-black truncate">{farm.farm_name}</div>
-                          <div className="text-[10.5px] text-stone-500 mt-0.5">🌾 {fCropName} • {farm.area_acres} {t('home_acres') || 'Acres'} ({farm.district})</div>
+                          <div className="text-[10.5px] text-stone-500 mt-0.5">{fCropName} · {farm.area_acres} {t('home_acres') || 'Acres'} ({farm.district})</div>
                         </div>
                         {isSelected && <Check className="w-4 h-4 text-emerald-700 flex-shrink-0" />}
                       </button>
@@ -528,60 +533,56 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
         </div>
 
         {/* ============================================================= */}
-        {/* 2. MAIN GRID: CROP PASSPORT (LEFT) + CLEAN VISUAL CARD (RIGHT)*/}
+        {/* 2. MAIN GRID: CROP PASSPORT (LEFT) + VISUAL EVIDENCE (RIGHT)  */}
         {/* ============================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
 
-          {/* LEFT: Live Health Passport & Primary Actions */}
-          <div className="lg:col-span-7 space-y-4">
+          {/* LEFT: Clean Crop Passport & Primary Actions */}
+          <div className="lg:col-span-7 space-y-5">
             
-            {/* Passport Header */}
-            <div>
-              <div className="flex items-center gap-2 flex-wrap mb-2">
-                <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-900 bg-emerald-100/80 px-3 py-1 rounded-full border border-emerald-200/80">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>{lang === 'hi' ? 'डिजिटल फसल स्वास्थ्य पासपोर्ट' : 'Digital Crop Health Passport'}</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                </div>
-
-                {/* Reassuring Offline Field Guarantee Badge */}
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-700 bg-stone-100/90 px-2.5 py-1 rounded-full border border-stone-200 shadow-2xs">
-                  <Wifi className="w-3 h-3 text-emerald-600" />
-                  <span>{lang === 'hi' ? '📶 100% ऑफलाइन रेडी: नेटवर्क न होने पर भी सुरक्षित' : '📶 100% Offline Ready: Records Safe'}</span>
-                </div>
+            {/* Eyebrow & Crop Heading */}
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold text-emerald-900 bg-emerald-950/[0.045] px-3 py-1 rounded-full ring-1 ring-emerald-700/15">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+                <span>{lang === 'hi' ? 'डिजिटल फसल स्वास्थ्य पासपोर्ट' : 'Digital Crop Health Passport'}</span>
+                <span className="text-emerald-400">·</span>
+                <span className="text-emerald-700 flex items-center gap-1 font-semibold">
+                  <Wifi className="w-3 h-3" />
+                  {lang === 'hi' ? 'ऑफलाइन सुरक्षित' : 'Offline Ready'}
+                </span>
               </div>
               
               <div className="flex items-baseline gap-3 flex-wrap">
-                <h1 className="text-3xl sm:text-4xl font-black text-stone-900 tracking-tight leading-none">
+                <h1 className="text-3xl sm:text-5xl font-black text-stone-900 tracking-tight leading-none">
                   {cropName}
                 </h1>
-                <span className="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-bold border border-stone-200">
+                <span className="px-3 py-1 rounded-full bg-stone-900/[0.04] text-stone-700 text-xs font-bold ring-1 ring-stone-900/[0.07]">
                   {cropVariety}
                 </span>
               </div>
             </div>
 
-            {/* Growth Stage Stepper */}
-            <div className="p-3.5 rounded-2xl bg-stone-50/70 border border-stone-200/50 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-bold text-stone-500">
-                <span className="flex items-center gap-1.5">
+            {/* Minimal Growth Stage Progress */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-stone-500 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>{lang === 'hi' ? 'विकास अवस्था (Growth Stage)' : 'Growth Stage'}</span>
+                  <span>{lang === 'hi' ? 'विकास अवस्था' : 'Growth Stage'}</span>
                 </span>
-                <span className="text-emerald-800 font-extrabold">{cropStage}</span>
+                <span className="text-emerald-800 font-black">{cropStage}</span>
               </div>
-              <div className="grid grid-cols-4 gap-2 pt-0.5">
+              <div className="grid grid-cols-4 gap-2">
                 {stages.map((st, idx) => (
                   <div key={idx} className="space-y-1.5">
                     <div className={`h-1.5 rounded-full transition-all ${
                       st.done 
-                        ? 'bg-emerald-600' 
+                        ? 'bg-emerald-700' 
                         : st.active 
-                        ? 'bg-emerald-500 animate-pulse' 
-                        : 'bg-stone-200/70'
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-500' 
+                        : 'bg-stone-900/[0.08]'
                     }`} />
-                    <div className={`text-[10px] truncate font-bold ${
-                      st.active ? 'text-emerald-800 font-black' : 'text-stone-400'
+                    <div className={`text-[11px] truncate ${
+                      st.active ? 'text-emerald-900 font-black' : st.done ? 'text-stone-600 font-semibold' : 'text-stone-400 font-medium'
                     }`}>
                       {st.label}
                     </div>
@@ -590,199 +591,189 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
               </div>
             </div>
 
-            {/* AI Crop Health Condition Card */}
+            {/* Open-air Health Status Summary (Hairline Accent instead of Box) */}
             <div 
               role="status" 
-              className={`p-4 sm:p-5 rounded-2xl border transition-all ${
+              className={`pl-4 py-1 border-l-[3px] transition-all ${
                 statusTone === 'urgent' 
-                  ? 'bg-rose-50/70 border-rose-200/70 text-rose-950' 
+                  ? 'border-rose-600 text-rose-950' 
                   : statusTone === 'attention' 
-                  ? 'bg-amber-50/70 border-amber-200/70 text-amber-950' 
-                  : 'bg-emerald-50/70 border-emerald-200/70 text-emerald-950'
+                  ? 'border-amber-500 text-amber-950' 
+                  : 'border-emerald-600 text-stone-900'
               }`}
             >
-              <div className="flex items-start gap-3.5">
-                
-                {/* Health Score Ring Badge */}
-                <div className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 shadow-2xs font-black text-white ${
+              <div className="flex items-center gap-3">
+                <span className={`px-2.5 py-1 rounded-lg text-xs font-black text-white flex-shrink-0 shadow-2xs ${
                   statusTone === 'urgent' 
                     ? 'bg-rose-600' 
                     : statusTone === 'attention' 
-                    ? 'bg-amber-500' 
+                    ? 'bg-amber-600' 
                     : 'bg-emerald-700'
                 }`}>
-                  <span className="text-base leading-none">{healthScore}%</span>
-                  <span className="text-[8px] uppercase tracking-tighter opacity-90">Score</span>
+                  {healthScore}% Health
+                </span>
+                <div className="font-extrabold text-sm sm:text-base truncate">
+                  {statusKey}
                 </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="font-black text-sm sm:text-base flex items-center gap-2">
-                    <span className="truncate">{statusKey}</span>
-                    <span className="inline-block w-2 h-2 rounded-full bg-current opacity-70 flex-shrink-0" />
-                  </div>
-                  <p className="text-xs mt-0.5 opacity-90 font-medium leading-relaxed">
-                    {statusDetail}
-                  </p>
-                  <div className="text-[11px] text-stone-600 font-bold mt-2 flex items-center gap-3 pt-2 border-t border-black/5 flex-wrap">
-                    <span className="flex items-center gap-1">🌱 <span>NDVI: 0.82 ({lang === 'hi' ? 'स्वस्थ बायोमास' : 'Healthy Biomass'})</span></span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">💧 <span>{lang === 'hi' ? 'मिट्टी नमी: 38% (पर्याप्त)' : 'Soil Moisture: 38% (Adequate)'}</span></span>
-                  </div>
-                </div>
-
               </div>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1 font-medium leading-relaxed">
+                {statusDetail}
+              </p>
             </div>
 
-            {/* Interactive Primary Action Buttons */}
-            <div className="flex items-center gap-3 flex-wrap pt-1">
-              
-              {/* Primary: Direct Camera / Scanner Scan */}
-              <button
-                type="button"
-                onClick={handleTriggerCameraScan}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-800 to-teal-900 hover:from-emerald-900 hover:to-teal-950 text-white font-black text-sm sm:text-base shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-[0.98] ring-4 ring-emerald-600/20 group"
-              >
-                <Camera className="w-5 h-5 stroke-[2.4] group-hover:scale-110 transition-transform" />
-                <span>{lang === 'hi' ? 'बीमार पत्ती स्कैन करें (AI Doctor)' : 'Scan Crop (AI Doctor)'}</span>
-                <ArrowDown className="w-4 h-4 opacity-70 group-hover:translate-y-0.5 transition-transform" />
-              </button>
-
-              {/* Secondary: 1-Tap DIRECT Mic Speech-to-Text Button (Very Clear for Farmers) */}
-              <div className="relative">
+            {/* Action Hierarchy: Primary Scan + Voice (Side-by-side on mobile & desktop) */}
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5">
                 <button
-                  id="tour-voice-btn"
                   type="button"
-                  onClick={handleDirectMicQuery}
-                  className={`px-5 py-3.5 rounded-2xl border font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2.5 active:scale-[0.98] select-none shadow-2xs cursor-pointer ${
-                    isVoiceListening
-                      ? 'bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-600/30 ring-4 ring-rose-400/40 animate-pulse'
-                      : 'bg-emerald-50 hover:bg-emerald-100/90 border-emerald-200/90 text-emerald-950 hover:shadow-xs'
-                  }`}
-                  title={isVoiceListening ? 'बोलना बंद करें (Stop listening)' : 'माइक से बोलकर पूछें (Voice Query)'}
+                  onClick={handleTriggerCameraScan}
+                  className="px-3 sm:px-6 py-3 sm:py-3.5 min-h-[46px] rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-800 to-teal-800 hover:from-emerald-900 hover:to-teal-900 text-white font-black text-xs sm:text-base ring-1 ring-emerald-950/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_8px_20px_-6px_rgba(6,78,59,0.34)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_26px_-6px_rgba(6,78,59,0.42)] transition-all flex items-center justify-center gap-1.5 sm:gap-2.5 active:scale-[0.98] group min-w-0"
                 >
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    isVoiceListening ? 'bg-white text-rose-600' : 'bg-emerald-700 text-white shadow-2xs'
-                  }`}>
-                    <Mic className="w-3.5 h-3.5 stroke-[2.4]" />
-                  </div>
-
-                  {isVoiceListening ? (
-                    <div className="flex items-center gap-2">
-                      <span className="font-black text-white text-xs sm:text-sm">
-                        {lang === 'hi' ? 'सुन रहे हैं... बोलिए' : 'Listening... Speak now'}
-                      </span>
-                      {/* Dynamic 5-Bar Soundwave Equalizer */}
-                      <div className="flex items-center gap-0.5 h-4">
-                        <span className="w-0.5 bg-white rounded-full animate-soundwave-1" />
-                        <span className="w-0.5 bg-white rounded-full animate-soundwave-2" />
-                        <span className="w-0.5 bg-white rounded-full animate-soundwave-3" />
-                        <span className="w-0.5 bg-white rounded-full animate-soundwave-4" />
-                        <span className="w-0.5 bg-white rounded-full animate-soundwave-5" />
-                      </div>
-                    </div>
-                  ) : (
-                    <span>{lang === 'hi' ? '🎙️ बोलकर अपनी समस्या बताएं' : lang === 'mr' ? '🎙️ बोलून समस्या सांगा' : '🎙️ Ask by Voice (AI)'}</span>
-                  )}
+                  <Camera className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.3] flex-shrink-0" />
+                  <span className="truncate">{lang === 'hi' ? 'फसल स्कैन करें' : 'Scan Crop Leaf'}</span>
+                  <ArrowDown className="hidden sm:block w-4 h-4 opacity-75 group-hover:translate-y-0.5 transition-transform flex-shrink-0" />
                 </button>
 
-                {/* Floating Live Speech Feedback Toast */}
-                {voiceFeedback && (
-                  <div className="absolute bottom-full mb-2 left-0 z-50 px-3 py-1.5 rounded-xl bg-stone-900/95 backdrop-blur-md text-white text-xs font-bold shadow-xl border border-stone-700/60 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150 pointer-events-none whitespace-nowrap">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block" />
-                    <span>{voiceFeedback}</span>
-                  </div>
-                )}
+                <div className="relative min-w-0">
+                  <button
+                    id="tour-voice-btn"
+                    type="button"
+                    onClick={handleDirectMicQuery}
+                    className={`w-full sm:w-auto px-3 sm:px-5 py-3 sm:py-3.5 min-h-[46px] rounded-2xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2.5 active:scale-[0.98] select-none cursor-pointer min-w-0 ${
+                      isVoiceListening
+                        ? 'bg-rose-600 text-white ring-4 ring-rose-400/35 shadow-lg animate-pulse'
+                        : 'bg-white hover:bg-emerald-50/40 ring-1 ring-stone-900/[0.08] hover:ring-emerald-600/35 text-stone-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_-2px_rgba(15,23,42,0.06)]'
+                    }`}
+                    title={isVoiceListening ? 'बोलना बंद करें (Stop listening)' : 'माइक से बोलकर पूछें (Voice Query)'}
+                  >
+                    <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
+                      isVoiceListening ? 'bg-white text-rose-600' : 'bg-emerald-100 text-emerald-800'
+                    }`}>
+                      <Mic className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.4]" />
+                    </div>
+
+                    {isVoiceListening ? (
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-black text-white text-[11px] sm:text-sm truncate">
+                          {lang === 'hi' ? 'सुन रहे हैं...' : 'Listening...'}
+                        </span>
+                        <div className="flex items-center gap-0.5 h-3.5 flex-shrink-0">
+                          <span className="w-0.5 bg-white rounded-full animate-soundwave-1" />
+                          <span className="w-0.5 bg-white rounded-full animate-soundwave-2" />
+                          <span className="w-0.5 bg-white rounded-full animate-soundwave-3" />
+                          <span className="w-0.5 bg-white rounded-full animate-soundwave-4" />
+                          <span className="w-0.5 bg-white rounded-full animate-soundwave-5" />
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="truncate">{lang === 'hi' ? 'बोलकर पूछें' : lang === 'mr' ? 'बोलून विचारा' : 'Ask by Voice'}</span>
+                    )}
+                  </button>
+
+                  {voiceFeedback && (
+                    <div className="absolute bottom-full mb-2 right-0 sm:right-auto sm:left-0 z-50 px-3 py-1.5 rounded-xl bg-stone-900/95 backdrop-blur-md text-white text-xs font-bold shadow-xl border border-stone-700/60 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150 pointer-events-none whitespace-nowrap">
+                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block" />
+                      <span>{voiceFeedback}</span>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* 🚨 24h Crop Emergency First-Aid Button */}
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('open-crop-emergency'))}
-                className="px-4 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100/90 border border-rose-200/90 text-rose-950 font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 active:scale-95 shadow-2xs cursor-pointer group"
-                title="टिड्डी दल, फॉल आर्मीवर्म या उकठा रोग के लिए 24 घंटे की आपातकालीन सहायता"
-              >
-                <AlertOctagon className="w-4 h-4 text-rose-600 animate-pulse group-hover:rotate-12 transition-transform" />
-                <span>{lang === 'hi' ? '🚨 आपातकालीन सहायता (24h)' : lang === 'mr' ? '🚨 आपत्कालीन मदत (24h)' : '🚨 Crop Emergency (24h)'}</span>
-              </button>
-
-              {/* Tertiary: Agro Stores & Centers */}
-              <button
-                type="button"
-                onClick={() => onNavigate('medical-map')}
-                className="px-4 py-3.5 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200/90 text-stone-700 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 active:scale-[0.98] shadow-2xs hover:shadow-xs"
-              >
-                <MapPin className="w-4 h-4 text-emerald-700" />
-                <span>{lang === 'hi' ? 'कृषि केंद्र' : 'Agro Stores'}</span>
-              </button>
-
+              {/* Clean Subtle Utility Links */}
+              <div className="flex items-center gap-4 flex-wrap text-xs pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-crop-emergency'))}
+                  className="text-rose-700 hover:text-rose-900 font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <AlertOctagon className="w-3.5 h-3.5 text-rose-600" />
+                  <span>{lang === 'hi' ? 'आपातकालीन सहायता (24h)' : lang === 'mr' ? 'आपत्कालीन मदत (24h)' : '24h Emergency First-Aid'}</span>
+                </button>
+                <span className="text-stone-300">·</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('medical-map')}
+                  className="text-stone-600 hover:text-emerald-800 font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>{lang === 'hi' ? 'कृषि केंद्र' : lang === 'mr' ? 'कृषी केंद्रे' : 'Nearby Agro Stores'}</span>
+                </button>
+                <span className="text-stone-300">·</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('history')}
+                  className="text-stone-600 hover:text-emerald-800 font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <Clock className="w-3.5 h-3.5 text-stone-400" />
+                  <span>{lang === 'hi' ? 'जांच इतिहास' : lang === 'mr' ? 'तपासणी इतिहास' : 'Scan History'}</span>
+                </button>
+                <span className="text-stone-300">·</span>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-sih-jury-tour'))}
+                  className="text-emerald-800 hover:text-emerald-950 font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{lang === 'hi' ? 'प्लेटफ़ॉर्म टूर (Demo)' : lang === 'mr' ? 'प्लॅटफॉर्म टूर' : 'Platform Tour'}</span>
+                </button>
+              </div>
             </div>
 
           </div>
 
-          {/* RIGHT: Clean, High-Impact Agronomy Card (NO STICKER CLUTTER) */}
+          {/* RIGHT: Crisp Visual Crop Card (Guaranteed image + clean telemetry) */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-stone-200/60 shadow-md hover:shadow-xl transition-all duration-500 relative overflow-hidden flex flex-col justify-between min-h-[360px] lg:min-h-[410px] group bg-stone-950">
+            <div className="rounded-3xl premium-bezel ring-1 ring-black/10 shadow-[0_22px_50px_-14px_rgba(6,78,59,0.28)] hover:shadow-[0_26px_56px_-14px_rgba(6,78,59,0.34)] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[340px] lg:min-h-[390px] group bg-stone-950">
               
-              {/* Clean Farmland / Crop Photo */}
+              {/* Real Farmland / Crop Photo with guaranteed fallback */}
               <img 
                 src={cropImageUrl} 
-                alt={cropName} 
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90" 
+                alt={cropName}
+                onError={(e) => {
+                  const imgEl = e.currentTarget as HTMLImageElement;
+                  if (!imgEl.dataset.fallbackApplied) {
+                    imgEl.dataset.fallbackApplied = '1';
+                    imgEl.src = fallbackCropImage;
+                  }
+                }}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
               />
 
-              {/* Dark Gradient Overlay for Crisp Text Contrast */}
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/30 to-stone-950/50 pointer-events-none" />
+              {/* Crisp Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-stone-950/40 pointer-events-none" />
 
-              {/* Top Row: Clean Single Bar (No Random Pills) */}
+              {/* Top Row */}
               <div className="flex items-center justify-between p-4 z-10">
-                <span className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5 bg-emerald-900/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-emerald-400/30 shadow-md">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>{lang === 'hi' ? 'ICAR सत्यापित डायग्नोसिस' : 'ICAR Verified Diagnosis'}</span>
+                <span className="text-[11px] font-bold text-white flex items-center gap-1.5 bg-stone-950/65 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{lang === 'hi' ? 'ICAR सत्यापित' : 'ICAR Verified'}</span>
                 </span>
 
-                {/* Subtle Geospatial Radar Indicator */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/80 backdrop-blur-md border border-emerald-500/30 text-[10px] font-bold text-emerald-300 shadow-md">
-                  <div className="relative w-3.5 h-3.5 rounded-full border border-emerald-400/40 flex items-center justify-center overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-tr from-emerald-400/50 to-transparent animate-radar-sweep" />
-                    <div className="w-1 h-1 rounded-full bg-emerald-400" />
-                  </div>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/65 backdrop-blur-md border border-white/15 text-[10.5px] font-bold text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>Bhuvan GIS</span>
                 </div>
               </div>
 
-              {/* Bottom Integrated Glassmorphic Status Bar */}
+              {/* Bottom Glassmorphic Telemetry Card */}
               <div className="p-4 z-10">
-                <div className="p-4 rounded-2xl bg-stone-950/85 backdrop-blur-xl border border-white/15 shadow-xl space-y-2.5">
-                  
-                  {/* Crop Title & Disease Indicator */}
-                  <div>
-                    <h3 className="text-base font-black text-white tracking-tight leading-snug">
-                      {cropName} • {cropVariety}
-                    </h3>
-                    <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5 mt-0.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-                      <span className="line-clamp-1">{recentDiseaseName}</span>
+                <div className="p-4 rounded-2xl bg-stone-950/80 backdrop-blur-xl ring-1 ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-base font-black text-white tracking-tight truncate">
+                        {cropName} · {cropVariety}
+                      </h3>
+                      <div className="text-xs font-semibold text-emerald-300 flex items-center gap-1.5 mt-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
+                        <span className="truncate">{recentDiseaseName}</span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Precision Spray Window */}
-                  <div className="pt-2 border-t border-white/10 space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-stone-300 text-[11px]">
-                        {lang === 'hi' ? 'सुरक्षित स्प्रे समय:' : 'Safe Spray Window:'}
-                      </span>
-                      <span className="font-black text-emerald-300 flex items-center gap-1 text-xs">
-                        <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>{isSafeSpray ? '9:00 AM – 11:30 AM' : (lang === 'hi' ? 'छिड़काव टालें' : 'Postpone Spray')}</span>
-                      </span>
-                    </div>
-                    <div className="text-[10.5px] text-stone-400 font-medium leading-tight">
-                      {isSafeSpray
-                        ? (lang === 'hi' ? 'हवा की गति 11 km/h (अनुकूल) • वर्षा की 0% संभावना' : 'Low wind (11 km/h) & 0% rain probability.')
-                        : (lang === 'hi' ? 'उच्च नमी या वर्षा की संभावना, दवा बहने का खतरा।' : 'Unfavorable weather for spraying.')}
-                    </div>
+                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-stone-300 font-medium">
+                    <span>NDVI: <strong className="text-white">0.82</strong> ({lang === 'hi' ? 'स्वस्थ' : 'Optimal'})</span>
+                    <span>{lang === 'hi' ? 'मिट्टी नमी:' : 'Soil Moisture:'} <strong className="text-white">38%</strong></span>
                   </div>
-
                 </div>
               </div>
 
@@ -792,85 +783,75 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
         </div>
 
         {/* ============================================================= */}
-        {/* 3. SLEEK INTEGRATED WEATHER & MICROCLIMATE BAR               */}
+        {/* 3. OPEN-AIR MICROCLIMATE BAR (HAIRLINE DIVIDED)               */}
         {/* ============================================================= */}
-        <div className="pt-4 border-t border-stone-100">
-          <div className="flex items-center justify-between mb-3 px-1">
+        <div className="pt-5 border-t border-emerald-900/10">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Sun className="w-4 h-4 text-amber-600 stroke-[2.2]" />
-              <span className="text-xs font-black text-stone-800 tracking-tight uppercase">
-                {lang === 'hi' ? 'खेत का आज का मौसम व माइक्रो-क्लाइमेट' : 'Field Weather & Microclimate'}
+              <span className="text-xs font-extrabold text-stone-700 tracking-wider uppercase">
+                {lang === 'hi' ? 'खेत का आज का मौसम' : 'Field Microclimate'}
               </span>
             </div>
             
             <button
               type="button"
               onClick={() => onNavigate('weather')}
-              className="text-xs font-black text-emerald-800 hover:text-emerald-950 flex items-center gap-1 transition-colors group"
+              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 transition-colors group"
             >
-              <span>{lang === 'hi' ? '7-दिवसीय पूर्वानुमान देखें' : '7-Day Forecast'}</span>
+              <span>{lang === 'hi' ? '7-दिवसीय पूर्वानुमान' : '7-Day Forecast'}</span>
               <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x divide-emerald-900/10 py-1.5">
             
-            {/* Temperature */}
-            <div className="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white border border-stone-200/60 backdrop-blur-sm shadow-2xs hover:shadow-xs flex items-center gap-3 transition-all">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center flex-shrink-0">
+            <div className="sm:pr-6 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/[0.09] ring-1 ring-amber-600/15 text-amber-700 flex items-center justify-center flex-shrink-0">
                 <Thermometer className="w-4 h-4 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
-                <div className="text-base font-black text-stone-900 leading-none">
-                  {temp}°C
-                </div>
-                <div className="text-[10px] text-stone-500 font-bold uppercase tracking-wider mt-1 truncate">
-                  {lang === 'hi' ? 'तापमान (Temp)' : 'Temperature'}
+                <div className="text-lg font-black text-stone-900 leading-none tabular-nums">{temp}°C</div>
+                <div className="text-[11px] text-stone-500 font-semibold mt-1 truncate">
+                  {lang === 'hi' ? 'तापमान' : 'Temperature'}
                 </div>
               </div>
             </div>
 
-            {/* Humidity */}
-            <div className="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white border border-stone-200/60 backdrop-blur-sm shadow-2xs hover:shadow-xs flex items-center gap-3 transition-all">
-              <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-700 flex items-center justify-center flex-shrink-0">
+            <div className="sm:px-6 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-sky-500/[0.09] ring-1 ring-sky-600/15 text-sky-700 flex items-center justify-center flex-shrink-0">
                 <Droplets className="w-4 h-4 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
-                <div className="text-base font-black text-stone-900 leading-none">
-                  {humidity}%
-                </div>
-                <div className="text-[10px] text-stone-500 font-bold uppercase tracking-wider mt-1 truncate">
-                  {lang === 'hi' ? 'नमी (Humidity)' : 'Humidity'}
+                <div className="text-lg font-black text-stone-900 leading-none tabular-nums">{humidity}%</div>
+                <div className="text-[11px] text-stone-500 font-semibold mt-1 truncate">
+                  {lang === 'hi' ? 'नमी' : 'Humidity'}
                 </div>
               </div>
             </div>
 
-            {/* Rain Status */}
-            <div className="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white border border-stone-200/60 backdrop-blur-sm shadow-2xs hover:shadow-xs flex items-center gap-3 transition-all">
-              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-700 flex items-center justify-center flex-shrink-0">
+            <div className="sm:px-6 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/[0.09] ring-1 ring-blue-600/15 text-blue-700 flex items-center justify-center flex-shrink-0">
                 <CloudRain className="w-4 h-4 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
-                <div className="text-base font-black text-stone-900 leading-none truncate">
-                  {rainLabel}
-                </div>
-                <div className="text-[10px] text-stone-500 font-bold uppercase tracking-wider mt-1 truncate">
-                  {lang === 'hi' ? 'बारिश (Rain)' : 'Rain Status'}
+                <div className="text-lg font-black text-stone-900 leading-none truncate">{rainLabel}</div>
+                <div className="text-[11px] text-stone-500 font-semibold mt-1 truncate">
+                  {lang === 'hi' ? 'वर्षा स्थिति' : 'Rain Status'}
                 </div>
               </div>
             </div>
 
-            {/* Wind */}
-            <div className="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white border border-stone-200/60 backdrop-blur-sm shadow-2xs hover:shadow-xs flex items-center gap-3 transition-all">
-              <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-700 flex items-center justify-center flex-shrink-0">
+            <div className="sm:pl-6 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-teal-500/[0.09] ring-1 ring-teal-600/15 text-teal-700 flex items-center justify-center flex-shrink-0">
                 <Wind className="w-4 h-4 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
-                <div className="text-base font-black text-stone-900 leading-none">
+                <div className="text-lg font-black text-stone-900 leading-none tabular-nums">
                   {windKph} {lang === 'hi' ? 'किमी/घं' : 'km/h'}
                 </div>
-                <div className="text-[10px] text-stone-500 font-bold uppercase tracking-wider mt-1 truncate">
-                  {lang === 'hi' ? 'हवा (Wind)' : 'Wind Speed'}
+                <div className="text-[11px] text-stone-500 font-semibold mt-1 truncate">
+                  {lang === 'hi' ? 'हवा की गति' : 'Wind Speed'}
                 </div>
               </div>
             </div>
@@ -878,6 +859,7 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
           </div>
         </div>
 
+      </div>
       </div>
     </section>
   );

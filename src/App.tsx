@@ -1,9 +1,8 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { LanguageProvider, useLang } from '@/lib/LanguageContext';
-import { FarmProvider, useFarmContext } from '@/contexts/FarmContext';
+import { FarmProvider } from '@/contexts/FarmContext';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
-import LiveTicker from '@/components/LiveTicker';
 import InteractiveFarmMap from '@/components/InteractiveFarmMap';
 import ImageUpload from '@/components/ImageUpload';
 import Footer from '@/components/Footer';
@@ -16,7 +15,6 @@ import MobileBottomNav from '@/components/MobileBottomNav';
 import CropEmergencyModal from '@/components/CropEmergencyModal';
 import SIHJuryPitchTour from '@/components/SIHJuryPitchTour';
 import PMFBYClaimModal from '@/components/PMFBYClaimModal';
-import { DemoDataSeeder } from '@/services/DemoDataSeeder';
 import { WifiOff } from 'lucide-react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
@@ -171,47 +169,47 @@ function AppContent() {
       
       <OfflineBanner />
 
-      <main className="w-full max-w-[1400px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 pb-8 flex-1 relative z-0">
+      <main className="w-full flex-1 relative z-0">
 
         {/* Home dashboard */}
         {activeSection === 'home' && (
-          <div className="space-y-8 sm:space-y-12 animate-in fade-in duration-200">
+          <div className="animate-in fade-in duration-200">
 
-            {/* 1. Unified Hero — SIH Badge, Crop-as-hero, live health status, primary camera scan CTA, weather bar */}
+            {/* 1. Full-Bleed Open-Air Hero — Crop-as-hero, live health status, primary camera scan CTA, weather bar */}
             <Hero
               onNavigate={handleNavigate}
               onOpenOnboarding={() => setShowOnboarding(true)}
             />
 
-            {/* 2. Today's Farmer Decision Layer (Actionable Daily Priority) */}
-            <TodayDecisionLayer
-              onCheckCrop={() => handleNavigate('report')}
-              onViewAdvisory={() => handleNavigate('advisory')}
-              onViewExpertReview={() => handleNavigate('expert')}
-              onViewWeather={() => handleNavigate('weather')}
-            />
+            <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-10 space-y-10 sm:space-y-14">
+              {/* 2. Today's Farmer Decision Layer (Actionable Daily Priority) */}
+              <TodayDecisionLayer
+                onCheckCrop={() => handleNavigate('report')}
+                onViewAdvisory={() => handleNavigate('advisory')}
+                onViewExpertReview={() => handleNavigate('expert')}
+                onViewWeather={() => handleNavigate('weather')}
+                onViewSurveillance={() => handleNavigate('hotspots')}
+              />
 
-            {/* 3. Interactive Crop Scanner & AI Doctor Hub */}
-            <section id="scanner-section" className="scroll-mt-20">
-              <ImageUpload />
-            </section>
+              {/* 3. Interactive Crop Scanner & AI Doctor Hub */}
+              <section id="scanner-section" className="scroll-mt-20">
+                <ImageUpload onNavigateToHistory={() => handleNavigate('history')} />
+              </section>
 
-            {/* 4. Judge-Ready Sample Scans (Instant 1-Click Diagnosis Demonstration) */}
-            <SampleScanDemo onNavigate={handleNavigate} />
+              {/* 4. Judge-Ready Sample Scans (Instant 1-Click Diagnosis Demonstration) */}
+              <SampleScanDemo onNavigate={handleNavigate} />
 
-            {/* 5. Live Regional Surveillance Alerts & Farm Map */}
-            <section className="space-y-3" id="map-section">
-              <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200/70 px-4 py-2.5 shadow-2xs">
-                <LiveTicker onNavigate={handleNavigate} />
-              </div>
-              <InteractiveFarmMap onNavigateToSurveillance={() => handleNavigate('hotspots')} />
-            </section>
+              {/* 5. Interactive Farm Map & Regional Surveillance */}
+              <section id="map-section">
+                <InteractiveFarmMap onNavigateToSurveillance={() => handleNavigate('hotspots')} />
+              </section>
 
-            {/* 6. Four Core Technical Pillars of SIH 2026 (AI, IoT Traps, GIS Heatmaps, IPM) */}
-            <VisualFeatures onNavigate={handleNavigate} />
+              {/* 6. Four Core Technical Pillars of SIH 2026 (AI, IoT Traps, GIS Heatmaps, IPM) */}
+              <VisualFeatures onNavigate={handleNavigate} />
 
-            {/* 7. National Scale & Quantitative Impact Metrics (Hackathon Jury Pitch Bar) */}
-            <ImpactMetrics />
+              {/* 7. National Scale & Quantitative Impact Metrics (Hackathon Jury Pitch Bar) */}
+              <ImpactMetrics />
+            </div>
 
           </div>
         )}
@@ -220,9 +218,9 @@ function AppContent() {
         {/* 2. DEDICATED SECTIONS                                         */}
         {/* ============================================================= */}
         {activeSection !== 'home' && (
-          <div className="py-2 animate-in fade-in duration-150">
+          <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 animate-in fade-in duration-150">
             <Suspense fallback={<SectionFallback />}>
-              {activeSection === 'report' && <ImageUpload />}
+              {activeSection === 'report' && <ImageUpload onNavigateToHistory={() => handleNavigate('history')} />}
               {activeSection === 'history' && (
                 <ObservationHistorySection
                   onScanNewCrop={() => handleNavigate('report')}
@@ -241,6 +239,9 @@ function AppContent() {
                   onNavigateHome={() => handleNavigate('home')}
                   onOpenFarmEditor={() => setShowOnboarding(true)}
                 />
+              )}
+              {!['report', 'history', 'medical-map', 'weather', 'advisory', 'hotspots', 'pest', 'expert', 'dashboard', 'account'].includes(activeSection) && (
+                <AdvisoryList />
               )}
             </Suspense>
           </div>

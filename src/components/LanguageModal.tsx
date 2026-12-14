@@ -41,13 +41,13 @@ export default function LanguageModal({ forceOpen = false, onClose }: LanguageMo
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-md animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden"
+        className="relative w-full max-w-xl bg-white rounded-3xl shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] ring-1 ring-black/10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Decorative Top Pattern & Header */}
-        <div className="relative bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 p-6 text-white text-center">
+        <div className="relative bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 p-6 text-white text-center">
           
           {/* Close button */}
           <button 
@@ -79,10 +79,10 @@ export default function LanguageModal({ forceOpen = false, onClose }: LanguageMo
                 <button
                   key={item.code}
                   onClick={() => handleSelect(item.code as LanguageCode)}
-                  className={`relative p-3.5 sm:p-4 rounded-2xl border text-left transition-all duration-150 flex items-center justify-between group ${
+                  className={`relative p-3.5 sm:p-4 rounded-2xl text-left transition-all duration-150 flex items-center justify-between group ${
                     isSelected
-                      ? 'bg-emerald-50/90 border-emerald-500 shadow-sm ring-2 ring-emerald-400/40'
-                      : 'bg-gray-50/70 hover:bg-gray-100/80 border-gray-200/80'
+                      ? 'bg-emerald-50/85 ring-2 ring-emerald-700/75 shadow-sm'
+                      : 'bg-stone-50/70 hover:bg-stone-100/80 ring-1 ring-stone-900/[0.07]'
                   }`}
                 >
                   <div>

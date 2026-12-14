@@ -60,6 +60,8 @@ export default function MedicalMapSection() {
     fullAddress: 'Sangli, Maharashtra 416416',
     latitude: 16.8524,
     longitude: 74.5815,
+    accuracyMeters: 500,
+    accuracyGrade: 'approximate',
   });
   const [locationStatus, setLocationStatus] = useState<'prompt' | 'granted' | 'denied' | 'unavailable'>('granted');
   const [isLocating, setIsLocating] = useState(false);
@@ -587,7 +589,7 @@ export default function MedicalMapSection() {
 
       {/* Manual Location Search Form */}
       {showManualSearch && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-stone-200 shadow-sm space-y-3 animate-in slide-in-from-top-2">
+        <div className="p-4 sm:p-5 rounded-3xl premium-card space-y-3 animate-in slide-in-from-top-2">
           <div className="flex items-center justify-between">
             <h3 className="text-xs sm:text-sm font-black text-stone-900 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-emerald-700" />
@@ -648,10 +650,10 @@ export default function MedicalMapSection() {
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-2.5 py-1 rounded-xl font-bold transition-all flex items-center gap-1 whitespace-nowrap border text-xs ${
+              className={`px-2.5 py-1 rounded-xl font-bold transition-all flex items-center gap-1 whitespace-nowrap text-xs ${
                 isActive
-                  ? 'bg-emerald-800 text-white border-emerald-800 shadow-xs font-black'
-                  : 'bg-white hover:bg-emerald-50 text-stone-700 border-stone-200'
+                  ? 'bg-gradient-to-r from-emerald-800 to-teal-800 text-white ring-1 ring-emerald-950/20 shadow-xs font-black'
+                  : 'bg-white hover:bg-emerald-50/70 text-stone-700 ring-1 ring-stone-900/[0.08]'
               }`}
             >
               <span className="text-xs">{cat.icon}</span>
@@ -667,7 +669,7 @@ export default function MedicalMapSection() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         
         {/* LEFT COLUMN: INTERACTIVE LEAFLET MAP (7 COLS ON DESKTOP) */}
-        <div className="lg:col-span-7 h-[360px] sm:h-[400px] lg:h-[460px] sticky top-16 rounded-2xl overflow-hidden border border-stone-200/90 shadow-sm bg-stone-100">
+        <div className="lg:col-span-7 h-[360px] sm:h-[400px] lg:h-[460px] lg:sticky lg:top-20 rounded-3xl overflow-hidden premium-bezel ring-1 ring-stone-900/[0.08] shadow-premium bg-stone-100">
           <LeafletMapView
             userCoords={userCoords}
             locationDetails={locationDetails}

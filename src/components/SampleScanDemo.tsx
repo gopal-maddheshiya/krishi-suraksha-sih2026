@@ -339,7 +339,7 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
   // Stop speech when modal closes or unmounts & listen to Tour events
   useEffect(() => {
     const handleTrigger = (e: any) => {
-      const targetId = e.detail?.id || 'tomato-early-blight';
+      const targetId = e.detail?.id || 'tomato-blight';
       const found = samples.find(s => s.id === targetId) || samples[0];
       handleSelectSample(found);
     };
@@ -348,8 +348,15 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
       handleCloseModal();
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseModal();
+      }
+    };
+
     window.addEventListener('trigger-sample-scan-demo', handleTrigger);
     window.addEventListener('close-sample-scan-demo', handleClose);
+    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
       if ('speechSynthesis' in window) {
@@ -357,6 +364,7 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
       }
       window.removeEventListener('trigger-sample-scan-demo', handleTrigger);
       window.removeEventListener('close-sample-scan-demo', handleClose);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
@@ -415,73 +423,63 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
     <section 
       id="sample-scan-section"
       aria-label="AI Diagnostic Studio & Sample Crop Testing"
-      className="py-10 sm:py-14 bg-white/90 backdrop-blur-xl rounded-3xl border border-stone-200/60 shadow-[0_4px_30px_rgba(0,0,0,0.03)] relative overflow-hidden scroll-mt-20"
+      className="relative scroll-mt-20"
     >
-      {/* Background organic glow */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-100/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-teal-100/30 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full px-5 sm:px-8 lg:px-10 relative">
+      <div className="w-full relative">
         
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/80 border border-emerald-300/80 text-emerald-900 text-xs font-black uppercase tracking-wider shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-700 animate-pulse" />
-            <span>{lang === 'hi' ? 'AI विजन डायग्नोस्टिक स्टूडियो' : 'AI Vision Diagnostic Studio'}</span>
+        {/* Section Header (Open canvas — no wrapper box) */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-[11px] font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+              <span>{lang === 'hi' ? 'AI विजन डायग्नोस्टिक स्टूडियो' : 'AI Vision Diagnostic Studio'}</span>
+            </div>
+
+            <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-snug">
+              {lang === 'hi'
+                ? 'खेत की असली फसलों पर 1-क्लिक AI जांच'
+                : '1-Click Computer Vision Test on Field Samples'}
+            </h2>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-stone-900 tracking-tight leading-tight">
+          <p className="text-xs sm:text-sm text-stone-500 font-medium max-w-md">
             {lang === 'hi'
-              ? 'खेत की असली फसलों पर 1-क्लिक AI कंप्यूटर विजन टेस्ट'
-              : '1-Click Computer Vision Test on Real Field Crops'}
-          </h2>
-
-          <p className="text-xs sm:text-sm text-stone-600 font-medium leading-relaxed max-w-2xl mx-auto">
-            {lang === 'hi'
-              ? 'यदि अभी आपके पास पत्ती की फोटो उपलब्ध नहीं है, तो नीचे दिए गए 4 सैंपल पर क्लिक करके लाइव AI बाउंडिंग बॉक्स डिटेक्शन, रोग कारक और ICAR प्रमाणित उपचार देखें।'
-              : 'No field photo right now? Tap any sample below to evaluate our multi-crop deep learning vision model with live bounding box detections and ICAR-backed treatment protocols.'}
+              ? 'लाइव AI बाउंडिंग बॉक्स, स्पोर हीटमैप और ICAR उपचार प्रोटोकॉल देखने के लिए सैंपल पर टैप करें।'
+              : 'Tap any crop sample to inspect bounding-box detections, spore heatmaps, and ICAR treatments.'}
           </p>
         </div>
 
         {/* 4 Sample Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {samples.map((sample) => {
             const cropTitle = lang === 'hi' ? sample.cropHi : lang === 'mr' ? sample.cropMr : sample.crop;
             const diseaseTitle = lang === 'hi' ? sample.diseaseHi : lang === 'mr' ? sample.diseaseMr : sample.disease;
             const isAnalyzingThis = analyzingId === sample.id;
 
             return (
-              <div
+              <article
                 key={sample.id}
                 onClick={() => handleSelectSample(sample)}
-                className="group relative bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-xl hover:border-emerald-600/70 overflow-hidden cursor-pointer transition-all duration-300 transform hover:-translate-y-1"
+                className="group relative premium-card-interactive rounded-2xl overflow-hidden cursor-pointer flex flex-col"
               >
-                {/* Image Container with Vision Grid */}
-                <div className="relative aspect-square overflow-hidden bg-stone-900">
+                {/* Clean Image Container */}
+                <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
                   <img
                     src={sample.image}
                     alt={sample.disease}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
 
-                  {/* Laser Scanning Line Effect on Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-400/20 to-transparent -translate-y-full group-hover:translate-y-full transition-transform duration-1000 pointer-events-none" />
-
-                  {/* Corner Reticle Brackets */}
-                  <div className="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-emerald-400 pointer-events-none" />
-                  <div className="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-emerald-400 pointer-events-none" />
-                  <div className="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-emerald-400 pointer-events-none" />
-                  <div className="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-emerald-400 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
 
                   {/* Crop Tag Pill */}
-                  <div className="absolute top-3 left-3 bg-stone-950/80 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1.5 shadow-xs border border-white/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>{cropTitle}</span>
+                  <div className="absolute top-2.5 left-2.5 bg-stone-950/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ring-1 ring-white/20">
+                    {cropTitle}
                   </div>
 
                   {/* Confidence Badge */}
-                  <div className="absolute bottom-3 right-3 bg-emerald-700/90 backdrop-blur-md text-white text-[11px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-xs border border-emerald-400/30">
+                  <div className="absolute bottom-2.5 right-2.5 bg-emerald-800/90 backdrop-blur-md text-white text-[11px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 ring-1 ring-emerald-300/30 shadow-xs">
                     <Zap className="w-3 h-3 text-amber-300" />
                     <span>{sample.confidence}%</span>
                   </div>
@@ -499,10 +497,10 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
                 <div className="p-4 space-y-2">
                   <div className="flex items-center justify-between gap-1">
                     <span
-                      className={`text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                      className={`text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ring-1 ${
                         sample.severity === 'high'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-rose-500/[0.09] text-rose-800 ring-rose-600/15'
+                          : 'bg-amber-500/[0.09] text-amber-800 ring-amber-600/15'
                       }`}
                     >
                       {sample.severity === 'high'
@@ -518,7 +516,7 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
                     {diseaseTitle}
                   </h3>
 
-                  <div className="pt-2 flex items-center justify-between text-xs font-bold text-emerald-800 border-t border-stone-100">
+                  <div className="pt-2 flex items-center justify-between text-xs font-bold text-emerald-800 border-t border-stone-900/[0.06]">
                     <span className="flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5 text-emerald-600" />
                       <span>{lang === 'hi' ? 'AI विजन रिपोर्ट देखें' : 'View Vision Report'}</span>
@@ -526,7 +524,7 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -536,16 +534,18 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
         {/* ============================================================= */}
         {selectedSample && (
           <div 
-            className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[70] bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
             onClick={handleCloseModal}
           >
             <div
-              className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-200 relative flex flex-col"
+              className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto overscroll-contain shadow-[0_28px_72px_-16px_rgba(15,23,42,0.28)] ring-1 ring-black/10 relative flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               
               {/* Modal Sticky Header */}
-              <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-stone-100 px-5 py-4 flex items-center justify-between z-20">
+              <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-stone-900/[0.06] px-5 py-4 flex items-center justify-between z-20">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-emerald-100/90 text-emerald-800 flex items-center justify-center font-bold flex-shrink-0">
                     <Sparkles className="w-5 h-5 text-emerald-700" />
@@ -585,7 +585,7 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
                     
                     {/* Mode Buttons */}
-                    <div className="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200/80 text-xs font-bold">
+                    <div className="inline-flex p-1 bg-stone-900/[0.04] rounded-xl ring-1 ring-stone-900/[0.06] text-xs font-bold">
                       <button
                         type="button"
                         onClick={() => setVisionMode('yolo')}
@@ -656,7 +656,7 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
                   </div>
 
                   {/* Interactive Leaf Vision Frame */}
-                  <div className="relative rounded-2xl overflow-hidden border border-stone-300 aspect-video sm:aspect-2/1 bg-stone-950 shadow-inner">
+                  <div className="relative rounded-2xl overflow-hidden border border-stone-300 aspect-video sm:aspect-[2/1] bg-stone-950 shadow-inner">
                     <img
                       src={selectedSample.image}
                       alt={selectedSample.disease}
@@ -698,7 +698,10 @@ export default function SampleScanDemo({ onNavigate }: SampleScanDemoProps) {
 
                     {/* MODE 2: SPORE DENSITY HEATMAP PSEUDO-OVERLAY */}
                     {visionMode === 'heatmap' && (
-                      <div className="absolute inset-0 bg-radial from-rose-500/50 via-amber-400/30 to-transparent mix-blend-color-burn pointer-events-none flex items-end p-3">
+                      <div
+                        style={{ background: 'radial-gradient(circle at 45% 45%, rgba(244, 63, 94, 0.55), rgba(251, 191, 36, 0.35), transparent 75%)' }}
+                        className="absolute inset-0 mix-blend-color-burn pointer-events-none flex items-end p-3"
+                      >
                         <div className="bg-stone-950/85 backdrop-blur-md px-3 py-1 rounded-lg text-white text-[11px] font-bold border border-rose-500/40">
                           🔥 {lang === 'hi' ? 'स्पोर सांद्रता: अत्यधिक सक्रिय (Zone 1 Hotspot)' : 'Spore Density: Actively Incubating (Zone 1 Hotspot)'}
                         </div>

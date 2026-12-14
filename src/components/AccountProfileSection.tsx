@@ -157,10 +157,10 @@ export default function AccountProfileSection({ onNavigateHome, onOpenFarmEditor
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Left Card: Active Farm & Land Record */}
-            <div className="bg-white rounded-3xl p-6 shadow-md border border-stone-200 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+            <div className="premium-card rounded-3xl p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-stone-900/[0.06]">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+                  <div className="p-2 rounded-xl bg-emerald-500/[0.09] ring-1 ring-emerald-600/15 text-emerald-700">
                     <Building className="w-4 h-4 stroke-[2.4]" />
                   </div>
                   <h3 className="font-extrabold text-sm text-stone-900">
@@ -204,10 +204,10 @@ export default function AccountProfileSection({ onNavigateHome, onOpenFarmEditor
             </div>
 
             {/* Right Card: Active Crop Cycle */}
-            <div className="bg-white rounded-3xl p-6 shadow-md border border-stone-200 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+            <div className="premium-card rounded-3xl p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-stone-900/[0.06]">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-teal-50 text-teal-700">
+                  <div className="p-2 rounded-xl bg-teal-500/[0.09] ring-1 ring-teal-600/15 text-teal-700">
                     <Sprout className="w-4 h-4 stroke-[2.4]" />
                   </div>
                   <h3 className="font-extrabold text-sm text-stone-900">
@@ -266,10 +266,10 @@ export default function AccountProfileSection({ onNavigateHome, onOpenFarmEditor
         /* ========================================================================= */
         /* 2. STATE B: FARMER IS NOT LOGGED IN (CLEAN IN-PAGE AUTH PORTAL)           */
         /* ========================================================================= */
-        <div className="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-stone-200 space-y-6">
+        <div className="max-w-md mx-auto premium-card rounded-3xl p-6 sm:p-8 shadow-premium-lg space-y-6">
           
           <div className="text-center space-y-1">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center mx-auto mb-2 shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-800 to-teal-700 text-white flex items-center justify-center mx-auto mb-2 shadow-md ring-1 ring-emerald-950/20">
               <User className="w-6 h-6 stroke-[2.2]" />
             </div>
             <h2 className="text-xl font-black text-stone-900">
