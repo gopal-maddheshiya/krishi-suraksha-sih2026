@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { 
-  AlertOctagon, X, PhoneCall, Bug, Flame, 
-  Droplets, AlertTriangle 
+import {
+  AlertOctagon, X, PhoneCall, Bug, Flame,
+  Droplets, AlertTriangle
 } from 'lucide-react';
 import { useLang } from '@/lib/LanguageContext';
 
@@ -131,13 +131,13 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
   const activeData = emergencies.find((e) => e.id === selectedEmergency) || emergencies[0];
 
   return (
-    <div 
+    <div
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
-      <div 
+      <div
         className="w-full max-w-2xl bg-white rounded-3xl ring-1 ring-black/10 shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
@@ -182,11 +182,10 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedEmergency(item.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all select-none cursor-pointer ${
-                  isSelected
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all select-none cursor-pointer ${isSelected
                     ? 'bg-rose-700 text-white shadow-xs scale-102'
                     : 'bg-white hover:bg-stone-50 ring-1 ring-stone-900/[0.08] text-stone-700'
-                }`}
+                  }`}
               >
                 <Icon className="w-3.5 h-3.5 flex-shrink-0" />
                 <span>{item.title}</span>
@@ -215,8 +214,8 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
           {/* Action Steps */}
           <div className="space-y-3">
             {activeData.immediateSteps.map((s) => (
-              <div 
-                key={s.step} 
+              <div
+                key={s.step}
                 className="p-3.5 rounded-2xl bg-stone-50/75 ring-1 ring-stone-900/[0.06] flex items-start gap-3 transition-all hover:bg-rose-50/35"
               >
                 <div className="w-7 h-7 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-black text-xs flex-shrink-0 mt-0.5">
@@ -238,7 +237,7 @@ export default function CropEmergencyModal({ isOpen, onClose }: CropEmergencyMod
           <div className="p-3 rounded-2xl bg-amber-50/75 ring-1 ring-amber-600/15 text-amber-950 text-xs flex items-center gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />
             <span className="font-medium">
-              {lang === 'hi' 
+              {lang === 'hi'
                 ? 'सावधानी: तेज धूप में छिड़काव न करें। मास्क व दस्ताने पहनें और हवा की विपरीत दिशा में कभी स्प्रे न करें।'
                 : 'Safety: Avoid spraying during peak afternoon heat. Always wear gloves and mask.'}
             </span>

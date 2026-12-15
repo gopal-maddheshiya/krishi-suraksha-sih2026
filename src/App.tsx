@@ -115,10 +115,17 @@ function AppContent() {
       }
     } catch {}
 
-    // Check if farmer has completed first-time onboarding
-    const onboarded = localStorage.getItem('kisanSarthi_onboarded');
+    // Check if farmer has completed first-time onboarding (only show AFTER language picker is dismissed)
+    const onboarded = localStorage.getItem('kisanSarthi_onboarded') || localStorage.getItem('crophealth_onboarded');
     if (!onboarded) {
-      setShowOnboarding(true);
+      const langChosen = localStorage.getItem('crophealth_lang_chosen');
+      if (langChosen) {
+        setShowOnboarding(true);
+      } else {
+        const handleLangReady = () => setShowOnboarding(true);
+        window.addEventListener('crophealth-language-chosen', handleLangReady, { once: true });
+        return () => window.removeEventListener('crophealth-language-chosen', handleLangReady);
+      }
     }
   }, []);
 

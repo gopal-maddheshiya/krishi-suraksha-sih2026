@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Search, Volume2, VolumeX, ShieldCheck,
   CheckCircle2, Info, ChevronRight, X, Phone,
@@ -280,6 +280,19 @@ export default function AdvisoryList() {
 
   const isIndic = lang !== 'en';
 
+  useEffect(() => {
+    if (!selectedAdvisory) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedAdvisory(null);
+        AdvisoryService.stopSpeaking();
+        setIsSpeaking(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedAdvisory]);
+
   const filteredAdvisories = EXTENDED_ICAR_ADVISORIES.filter((item) => {
     const matchesCrop = selectedCrop === 'all' || item.cropName.toLowerCase() === selectedCrop.toLowerCase();
     const query = searchQuery.toLowerCase();
@@ -307,16 +320,16 @@ export default function AdvisoryList() {
   };
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200 max-w-[1320px] mx-auto py-2">
+    <div className="space-y-6 animate-in fade-in duration-200 w-full py-2 pb-12">
 
-      {/* Header */}
-      <div className="premium-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Open-Air Header (No Outer Box) */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-emerald-900/10">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-teal-500/[0.09] text-teal-700 ring-1 ring-teal-600/15 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-teal-700 to-emerald-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+            <BookOpen className="w-5.5 h-5.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-900 bg-emerald-950/[0.045] px-2.5 py-0.5 rounded-full inline-block mb-1 ring-1 ring-emerald-700/15">
+            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
               {t('home_kvk_bulletins')}
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight leading-snug">
@@ -330,30 +343,29 @@ export default function AdvisoryList() {
 
         <a
           href="tel:18001801551"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-200 shadow-2xs flex-shrink-0 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-emerald-50 text-emerald-900 font-black text-xs ring-1 ring-stone-900/[0.08] shadow-2xs flex-shrink-0 transition-colors"
         >
-          <Phone className="w-4 h-4 text-emerald-700" />
+          <Phone className="w-3.5 h-3.5 text-emerald-700" />
           <span>1800-180-1551</span>
         </a>
       </div>
 
-      {/* Search + crop filters */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="w-5 h-5 text-stone-400 absolute left-4 top-3.5" />
+      {/* Search + Borderless Crop Filter Strip */}
+      <div className="flex flex-col md:flex-row md:items-center gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={lang === 'hi' ? 'फसल या बीमारी खोजें (उदा. कपास सुंडी, टमाटर झुलसा, ब्लास्ट)...' : 'Search crop or disease (e.g. Cotton Bollworm, Tomato Blight, Blast)...'}
-            className="w-full pl-12 pr-4 py-3 rounded-2xl bg-white ring-1 ring-stone-900/[0.08] shadow-2xs text-xs sm:text-sm font-bold text-stone-900 outline-none focus:ring-2 focus:ring-teal-600/40"
+            className="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-white ring-1 ring-stone-900/[0.1] shadow-2xs text-xs sm:text-sm font-semibold text-stone-900 placeholder:text-stone-400 outline-none focus:ring-2 focus:ring-teal-600/40"
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
-          <span className="text-stone-500 font-bold flex items-center gap-1 pl-1 flex-shrink-0">
-            <Filter className="w-3.5 h-3.5" />
-            <span>{lang === 'hi' ? 'फसल चुनें:' : 'Crop:'}</span>
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs no-scrollbar">
+          <span className="text-stone-500 font-bold flex items-center gap-1 mr-1 flex-shrink-0">
+            <Filter className="w-3.5 h-3.5 text-emerald-700" />
           </span>
           {[
             { id: 'all', label: lang === 'hi' ? 'सभी फसलें' : 'All Crops' },
@@ -366,10 +378,10 @@ export default function AdvisoryList() {
             <button
               key={c.id}
               onClick={() => setSelectedCrop(c.id)}
-              className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all ${
+              className={`px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition-all ${
                 selectedCrop === c.id
-                  ? 'bg-gradient-to-r from-emerald-800 to-teal-800 text-white shadow-xs ring-1 ring-emerald-950/20'
-                  : 'bg-white ring-1 ring-stone-900/[0.08] text-stone-700 hover:bg-stone-50'
+                  ? 'bg-gradient-to-r from-emerald-800 to-teal-800 text-white shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900 hover:bg-white/85'
               }`}
             >
               {c.label}
@@ -378,20 +390,22 @@ export default function AdvisoryList() {
         </div>
       </div>
 
-      {/* Advisory cards */}
+      {/* Advisory Cards (No Nested Dosage Boxes Inside) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredAdvisories.map((advisory, idx) => (
           <article
             key={idx}
-            className="premium-card-interactive hover:!border-teal-600/35 rounded-3xl flex flex-col"
+            onClick={() => setSelectedAdvisory(advisory)}
+            className="premium-card-interactive hover:!border-teal-600/45 rounded-2xl flex flex-col cursor-pointer group"
           >
             <div className="p-5 flex-1 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <span className="px-2.5 py-0.5 rounded-full bg-teal-500/[0.09] text-teal-800 ring-1 ring-teal-600/15 font-black text-[11px]">
+                <div className="flex items-center gap-2 flex-wrap min-w-0 text-[11px] font-bold">
+                  <span className="text-[10.5px] font-black uppercase tracking-wider text-teal-800">
                     {isIndic ? advisory.cropHi : advisory.cropName}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-[11px]">
+                  <span className="text-stone-300">·</span>
+                  <span className="text-stone-500">
                     {advisory.category === 'pest' ? (isIndic ? 'कीट' : 'Pest') : (isIndic ? 'रोग' : 'Disease')}
                   </span>
                 </div>
@@ -401,7 +415,7 @@ export default function AdvisoryList() {
                     e.stopPropagation();
                     handleSpeak(advisory);
                   }}
-                  className="p-2 rounded-xl bg-stone-50 hover:bg-teal-50 text-stone-600 hover:text-teal-700 border border-stone-200/80 transition-colors"
+                  className="w-8 h-8 rounded-full hover:bg-teal-50 text-stone-500 hover:text-teal-700 flex items-center justify-center transition-colors"
                   title="Listen"
                   aria-label="Listen advisory"
                 >
@@ -409,7 +423,7 @@ export default function AdvisoryList() {
                 </button>
               </div>
 
-              <h2 className="font-black text-base text-stone-900 leading-snug">
+              <h2 className="font-black text-base text-stone-900 group-hover:text-teal-900 leading-snug transition-colors">
                 {isIndic ? advisory.issueHi : advisory.issueName}
               </h2>
 
@@ -417,17 +431,18 @@ export default function AdvisoryList() {
                 {isIndic ? advisory.fieldInspectionSteps[0] : advisory.fieldInspectionStepsEn[0]}
               </p>
 
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2.5 bg-teal-50/60 border border-teal-100 rounded-2xl">
-                  <div className="text-stone-500 font-bold text-[10px] uppercase tracking-wider mb-0.5">
+              {/* Open Left-Accented Dosages (No Nested Boxes) */}
+              <div className="grid grid-cols-2 gap-3.5 pt-2 text-[11px]">
+                <div className="pl-2.5 border-l-2 border-teal-600/40">
+                  <div className="text-stone-400 font-bold text-[10px] uppercase tracking-wider mb-0.5">
                     {isIndic ? 'दवा मात्रा' : 'Chemical'}
                   </div>
                   <div className="font-extrabold text-teal-950 line-clamp-2">
                     {isIndic ? advisory.chemicalDosageHi : advisory.chemicalDosage}
                   </div>
                 </div>
-                <div className="p-2.5 bg-emerald-50/60 border border-emerald-100 rounded-2xl">
-                  <div className="text-stone-500 font-bold text-[10px] uppercase tracking-wider mb-0.5">
+                <div className="pl-2.5 border-l-2 border-emerald-600/40">
+                  <div className="text-stone-400 font-bold text-[10px] uppercase tracking-wider mb-0.5">
                     {isIndic ? 'जैविक उपाय' : 'Organic'}
                   </div>
                   <div className="font-bold text-emerald-950 line-clamp-2">
@@ -437,27 +452,26 @@ export default function AdvisoryList() {
               </div>
             </div>
 
-            <div className="px-5 py-3 border-t border-stone-100 flex items-center justify-between text-xs">
+            <div className="px-5 py-3 border-t border-stone-900/[0.06] flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 text-stone-500 font-bold">
-                <Clock className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5 text-stone-400" />
                 <span>PHI: {advisory.phiDays} {isIndic ? 'दिन' : 'Days'}</span>
               </div>
-              <button
-                onClick={() => setSelectedAdvisory(advisory)}
-                className="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-1 transition-colors"
-              >
+              <span className="text-teal-800 group-hover:text-teal-950 font-black text-xs flex items-center gap-1">
                 <span>{isIndic ? 'पूरी सलाह देखें' : 'Full Plan'}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+                <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </span>
             </div>
           </article>
         ))}
       </div>
 
-      {/* Modal */}
+      {/* Modal (Clean Hairline Sections — Zero Nested Boxes) */}
       {selectedAdvisory && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-stone-950/65 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => {
             setSelectedAdvisory(null);
             AdvisoryService.stopSpeaking();
@@ -465,16 +479,16 @@ export default function AdvisoryList() {
           }}
         >
           <div
-            className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]"
+            className="w-full max-w-2xl bg-white rounded-3xl shadow-[0_28px_72px_-16px_rgba(15,23,42,0.3)] ring-1 ring-black/10 overflow-hidden flex flex-col max-h-[92vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-4 sm:p-5 border-b border-stone-100 flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-stone-900/[0.07] flex items-center justify-between">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 bg-teal-100 text-teal-800 rounded-full">
+                <div className="flex items-center gap-2 mb-1 flex-wrap text-[11px] font-bold">
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-teal-500/10 text-teal-800 rounded-full ring-1 ring-teal-600/20">
                     {isIndic ? selectedAdvisory.cropHi : selectedAdvisory.cropName}
                   </span>
-                  <span className="text-[11px] text-stone-500 font-medium">
+                  <span className="text-stone-500">
                     {isIndic ? 'प्रभावित भाग:' : 'Part:'} {selectedAdvisory.affectedPart}
                   </span>
                 </div>
@@ -486,7 +500,7 @@ export default function AdvisoryList() {
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
                   onClick={() => handleSpeak(selectedAdvisory)}
-                  className="p-2 rounded-xl bg-stone-100 hover:bg-teal-50 text-stone-600 hover:text-teal-700"
+                  className="w-9 h-9 rounded-full bg-stone-100 hover:bg-teal-50 text-stone-600 hover:text-teal-700 flex items-center justify-center transition-colors"
                   title="Listen"
                 >
                   {isSpeaking ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4" />}
@@ -497,7 +511,7 @@ export default function AdvisoryList() {
                     AdvisoryService.stopSpeaking();
                     setIsSpeaking(false);
                   }}
-                  className="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600"
+                  className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition-colors"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />
@@ -505,20 +519,20 @@ export default function AdvisoryList() {
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 space-y-3.5 overflow-y-auto overscroll-contain flex-1">
-              <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
+            <div className="p-5 sm:p-6 divide-y divide-stone-900/[0.07] overflow-y-auto overscroll-contain flex-1">
+              <div className="pb-4 space-y-1.5">
                 <div className="text-[11px] font-black text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
                   <Search className="w-3.5 h-3.5 text-teal-700" />
                   <span>{isIndic ? '1. खेत में जांच के कदम' : '1. Field Inspection Steps'}</span>
                 </div>
-                <ul className="text-xs text-stone-800 space-y-1 list-disc list-inside leading-relaxed">
+                <ul className="text-xs text-stone-700 space-y-1 list-disc list-inside leading-relaxed">
                   {(isIndic ? selectedAdvisory.fieldInspectionSteps : selectedAdvisory.fieldInspectionStepsEn).map((step, i) => (
                     <li key={i}>{step}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+              <div className="py-4 space-y-1.5">
                 <div className="text-[11px] font-black text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                   <span>{isIndic ? '2. तुरंत जैविक व गैर-रासायनिक कदम' : '2. Immediate Bio & Non-Chemical Actions'}</span>
@@ -530,12 +544,12 @@ export default function AdvisoryList() {
                 </ul>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 space-y-1.5">
+              <div className="py-4 space-y-2">
                 <div className="text-[11px] font-black text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
                   <FlaskConical className="w-3.5 h-3.5 text-teal-700" />
                   <span>{isIndic ? '3. अनुमोदित रासायनिक दवा एवं मात्रा' : '3. Approved Chemical Dosage'}</span>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-teal-200 text-xs">
+                <div className="pl-3 border-l-[3px] border-teal-600 text-xs">
                   <div className="font-black text-teal-950 text-sm mb-0.5">
                     {isIndic ? selectedAdvisory.chemicalDosageHi : selectedAdvisory.chemicalDosage}
                   </div>
@@ -547,31 +561,31 @@ export default function AdvisoryList() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-1.5">
-                <div className="text-[11px] font-black text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
+              <div className="py-4 space-y-1.5">
+                <div className="text-[11px] font-black text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-sky-700" />
                   <span>{isIndic ? '4. दीर्घकालिक बचाव (Prevention)' : '4. Long-Term Prevention'}</span>
                 </div>
-                <ul className="text-xs text-blue-950 space-y-1 list-disc list-inside leading-relaxed">
+                <ul className="text-xs text-stone-700 space-y-1 list-disc list-inside leading-relaxed">
                   {(isIndic ? selectedAdvisory.preventiveActions : selectedAdvisory.preventiveActionsEn).map((prev, i) => (
                     <li key={i}>{prev}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="pt-2 border-t border-stone-200 text-[11px] text-stone-500 flex items-center justify-between flex-wrap gap-1.5">
+              <div className="pt-3 text-[11px] text-stone-500 flex items-center justify-between flex-wrap gap-1.5">
                 <span className="flex items-center gap-1">
                   <Info className="w-3 h-3 text-teal-700" />
                   {selectedAdvisory.sourceOrganization} ({selectedAdvisory.sourceDocument})
                 </span>
-                <span className="font-mono text-[10px] bg-stone-100 px-2 py-0.5 rounded">{selectedAdvisory.knowledgeVersion}</span>
+                <span className="font-mono text-[10px] text-stone-400">{selectedAdvisory.knowledgeVersion}</span>
               </div>
             </div>
 
-            <div className="p-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
+            <div className="p-3.5 bg-stone-50 border-t border-stone-900/[0.06] flex items-center justify-between">
               <a
                 href="tel:18001801551"
-                className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5"
+                className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{isIndic ? 'KVK वैज्ञानिक से बात करें (1800-180-1551)' : 'Call KVK Scientist (1800-180-1551)'}</span>

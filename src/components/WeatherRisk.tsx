@@ -369,18 +369,18 @@ export default function WeatherRisk() {
   const forecastDays = getDayNames(lang);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 w-full py-2">
+    <div className="space-y-7 animate-in fade-in duration-200 w-full py-2 pb-12">
       
       {/* ============================================================= */}
-      {/* 1. TOP HEADER & LOCATION SWITCHER                             */}
+      {/* 1. OPEN-AIR HEADER & LOCATION SWITCHER (No Outer Box)         */}
       {/* ============================================================= */}
-      <div className="premium-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-emerald-900/10">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-sky-500/[0.09] text-sky-700 flex items-center justify-center flex-shrink-0 ring-1 ring-sky-600/15">
-            <CloudRain className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-600 to-teal-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+            <CloudRain className="w-5.5 h-5.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-900 bg-emerald-950/[0.045] px-2.5 py-0.5 rounded-full inline-block mb-1 ring-1 ring-emerald-700/15">
+            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
               {t('home_weather_today')}
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight leading-snug">
@@ -398,7 +398,7 @@ export default function WeatherRisk() {
             onClick={handleRefresh}
             disabled={refreshing || loading}
             aria-label="Refresh weather data"
-            className="p-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-700 border border-stone-200 transition-colors disabled:opacity-50 shadow-2xs"
+            className="w-9 h-9 rounded-full bg-white hover:bg-stone-50 text-stone-700 ring-1 ring-stone-900/[0.08] flex items-center justify-center transition-colors disabled:opacity-50 shadow-2xs flex-shrink-0"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-sky-600' : ''}`} />
@@ -434,170 +434,149 @@ export default function WeatherRisk() {
       )}
 
       {!loading && !fetchError && weatherData && (
-        <div className="space-y-6">
+        <div className="space-y-8">
 
           {/* ============================================================= */}
-          {/* 2. TODAY'S SPRAYING DECISION CARD                            */}
+          {/* 2. TODAY'S SPRAYING DECISION BANNER (Single Clean Card)       */}
           {/* ============================================================= */}
           <div 
             id="tour-weather-spray-card"
-            className={`rounded-3xl p-5 sm:p-6 border shadow-sm transition-all scroll-mt-24 ${
-            safeSpray
-              ? 'bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border-emerald-200/90 text-emerald-950'
-              : 'bg-gradient-to-r from-rose-50/90 to-amber-50/70 border-rose-200/90 text-rose-950'
-          }`}>
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-stone-200/60">
+            className={`premium-card rounded-2xl p-5 sm:p-6 border-l-4 ${
+              safeSpray ? 'border-l-emerald-700' : 'border-l-rose-600'
+            } transition-all scroll-mt-24`}
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-stone-900/[0.06]">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs ${
-                  safeSpray ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white'
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs ${
+                  safeSpray ? 'bg-emerald-700 text-white' : 'bg-rose-600 text-white'
                 }`}>
-                  {safeSpray ? <Check className="w-6 h-6 stroke-[2.6]" /> : <X className="w-6 h-6 stroke-[2.6]" />}
+                  {safeSpray ? <Check className="w-5.5 h-5.5 stroke-[2.6]" /> : <X className="w-5.5 h-5.5 stroke-[2.6]" />}
                 </div>
 
                 <div className="min-w-0">
-                  <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${
-                    safeSpray ? 'bg-white text-emerald-900 border-emerald-200' : 'bg-white text-rose-900 border-rose-200'
-                  }`}>
-                    {t('home_spray_safe')}
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                      safeSpray
+                        ? 'bg-emerald-500/10 text-emerald-800 ring-1 ring-emerald-600/20'
+                        : 'bg-rose-500/10 text-rose-800 ring-1 ring-rose-600/20'
+                    }`}>
+                      {t('home_spray_safe')}
+                    </span>
+                    <span className="text-[11px] font-semibold text-stone-500 inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-emerald-700" />
+                      {weatherData.location.district}, {weatherData.location.state}
+                    </span>
+                  </div>
                   
-                  <h2 className="text-lg sm:text-xl font-black mt-1 leading-snug">
+                  <h2 className="text-lg sm:text-xl font-black text-stone-900 mt-1 leading-snug">
                     {safeSpray ? getCommonLabel('safeToSpray', lang) : getCommonLabel('postponeSpray', lang)}
                   </h2>
                 </div>
               </div>
 
-              {/* Best Spraying Window Pill */}
-              <div className="bg-white px-4 py-2.5 rounded-2xl border border-stone-200 text-xs shadow-2xs self-stretch sm:self-auto">
-                <div className="text-[10px] uppercase font-bold text-stone-500 flex items-center gap-1 mb-0.5">
-                  <Clock className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>{t('home_spray_safe')}</span>
+              {/* Clean Open Window Readout (No Nested Box) */}
+              <div className="md:text-right flex-shrink-0 pl-0 md:pl-4 md:border-l border-stone-900/[0.08]">
+                <div className="text-[10px] uppercase font-bold text-stone-400 flex items-center md:justify-end gap-1 mb-0.5">
+                  <Clock className="w-3 h-3 text-emerald-700" />
+                  <span>{lang === 'hi' ? 'सर्वोत्तम समय' : lang === 'mr' ? 'योग्य वेळ' : 'Best Spray Window'}</span>
                 </div>
-                <div className="font-black text-stone-900 text-sm">
+                <div className="font-black text-emerald-900 text-sm sm:text-base">
                   {lang === 'hi' ? 'शाम 4:00 से 6:30 बजे' : lang === 'mr' ? 'संध्याकाळी 4:00 ते 6:30' : '4:00 PM to 6:30 PM'}
                 </div>
               </div>
             </div>
 
-            {/* Farmer-Friendly Reason */}
-            <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-              <p className="leading-relaxed max-w-2xl font-medium">
-                {safeSpray
-                  ? (lang === 'hi' 
-                      ? 'हवा की गति सामान्य (8-12 km/h) है और बारिश की कोई संभावना नहीं है। दवा पत्तों पर अच्छे से चिपकेगी।'
-                      : lang === 'mr'
-                      ? 'वाऱ्याचा वेग सामान्य आहे आणि पावसाची शक्यता नाही. औषध पानांवर व्यवस्थित पसरेल.'
-                      : 'Wind speeds are optimal (<15 km/h) and rain risk is minimal. Chemical spray will adhere properly.')
-                  : (lang === 'hi'
-                      ? 'तेज हवा या वर्षा की संभावना के कारण दवा उड़ सकती है या धुल सकती है।'
-                      : lang === 'mr'
-                      ? 'जोरदार वारा किंवा पावसामुळे औषध वाहून जाण्याचा धोका आहे.'
-                      : 'High wind speed or precipitation risk detected. Chemical spray may drift or get washed away.')
-                }
-              </p>
-
-              <span className="text-[11px] font-bold text-stone-600 bg-white/80 px-2.5 py-1 rounded-full border border-stone-200/80 flex items-center gap-1 shadow-2xs">
-                <MapPin className="w-3 h-3 text-emerald-700" />
-                {weatherData.location.district}, {weatherData.location.state}
-              </span>
-            </div>
+            <p className="pt-3.5 text-xs sm:text-sm text-stone-600 leading-relaxed max-w-3xl font-medium">
+              {safeSpray
+                ? (lang === 'hi' 
+                    ? 'हवा की गति सामान्य (8-12 km/h) है और बारिश की कोई संभावना नहीं है। दवा पत्तों पर अच्छे से चिपकेगी।'
+                    : lang === 'mr'
+                    ? 'वाऱ्याचा वेग सामान्य आहे आणि पावसाची शक्यता नाही. औषध पानांवर व्यवस्थित पसरेल.'
+                    : 'Wind speeds are optimal (<15 km/h) and rain risk is minimal. Chemical spray will adhere properly.')
+                : (lang === 'hi'
+                    ? 'तेज हवा या वर्षा की संभावना के कारण दवा उड़ सकती है या धुल सकती है।'
+                    : lang === 'mr'
+                    ? 'जोरदार वारा किंवा पावसामुळे औषध वाहून जाण्याचा धोका आहे.'
+                    : 'High wind speed or precipitation risk detected. Chemical spray may drift or get washed away.')
+              }
+            </p>
           </div>
 
           {/* ============================================================= */}
-          {/* 3. 4 SLEEK METRIC TILES                                       */}
+          {/* 3. OPEN HAIRLINE-DIVIDED LIVE TELEMETRY STRIP (No Boxes)      */}
           {/* ============================================================= */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x divide-emerald-900/10 py-3 border-y border-emerald-900/10">
             
             {/* 1. Temperature */}
-            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+            <div className="lg:pr-6 flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center ring-1 ring-amber-600/15 flex-shrink-0">
+                <Thermometer className="w-4.5 h-4.5 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
                   {t('weather_temp')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-amber-500/[0.09] text-amber-700 flex items-center justify-center ring-1 ring-amber-600/15">
-                  <Thermometer className="w-4 h-4 stroke-[2.2]" />
-                </div>
-              </div>
-              <div>
-                <span className="text-2xl sm:text-3xl font-black text-stone-900 block tabular-nums">{weatherData.current.temperatureC}°C</span>
-                <span className="text-xs font-bold text-stone-600 mt-1 block">
-                  {lang === 'hi' ? 'अनुकूल तापमान' : lang === 'mr' ? 'अनुकूल तापमान' : 'Optimal Temperature'}
-                </span>
-                <span className="text-[10px] text-stone-400 mt-0.5 block">
+                <span className="text-2xl font-black text-stone-900 block tabular-nums leading-tight mt-0.5">{weatherData.current.temperatureC}°C</span>
+                <span className="text-[11px] text-stone-500 font-medium block mt-0.5">
                   {lang === 'hi' ? `महसूस: ${weatherData.current.apparentTemperatureC}°C` : `Feels like ${weatherData.current.apparentTemperatureC}°C`}
                 </span>
               </div>
             </div>
 
             {/* 2. Humidity */}
-            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+            <div className="lg:px-6 flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-700 flex items-center justify-center ring-1 ring-sky-600/15 flex-shrink-0">
+                <Droplets className="w-4.5 h-4.5 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
                   {t('weather_humidity')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-sky-500/[0.09] text-sky-700 flex items-center justify-center ring-1 ring-sky-600/15">
-                  <Droplets className="w-4 h-4 stroke-[2.2]" />
-                </div>
-              </div>
-              <div>
-                <span className="text-2xl sm:text-3xl font-black text-stone-900 block tabular-nums">{weatherData.current.relativeHumidityPct}%</span>
-                <span className={`text-xs font-bold mt-1 block ${
+                <span className="text-2xl font-black text-stone-900 block tabular-nums leading-tight mt-0.5">{weatherData.current.relativeHumidityPct}%</span>
+                <span className={`text-[11px] font-bold block mt-0.5 ${
                   weatherData.current.relativeHumidityPct > 80 ? 'text-amber-700' : 'text-emerald-700'
                 }`}>
                   {weatherData.current.relativeHumidityPct > 80 
                     ? (lang === 'hi' ? '⚠️ फफूंद का खतरा' : lang === 'mr' ? '⚠️ बुरशीचा धोका' : 'High Fungal Risk') 
                     : (lang === 'hi' ? '✓ सामान्य नमी' : lang === 'mr' ? '✓ सामान्य आर्द्रता' : 'Normal Humidity')}
                 </span>
-                <span className="text-[10px] text-stone-400 mt-0.5 block">
-                  {lang === 'hi' ? 'पत्तियों पर ओस की स्थिति' : 'Foliage moisture'}
-                </span>
               </div>
             </div>
 
             {/* 3. Precipitation */}
-            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+            <div className="lg:px-6 flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-700 flex items-center justify-center ring-1 ring-blue-600/15 flex-shrink-0">
+                <CloudRain className="w-4.5 h-4.5 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
                   {t('weather_rainfall')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-blue-500/[0.09] text-blue-700 flex items-center justify-center ring-1 ring-blue-600/15">
-                  <CloudRain className="w-4 h-4 stroke-[2.2]" />
-                </div>
-              </div>
-              <div>
-                <span className="text-2xl sm:text-3xl font-black text-stone-900 block tabular-nums">{weatherData.current.precipitationMm} mm</span>
-                <span className="text-xs font-bold text-emerald-700 mt-1 block">
+                <span className="text-2xl font-black text-stone-900 block tabular-nums leading-tight mt-0.5">{weatherData.current.precipitationMm} mm</span>
+                <span className="text-[11px] font-bold text-emerald-700 block mt-0.5">
                   {weatherData.current.precipitationMm === 0 
                     ? t('home_no_rain') 
                     : `${weatherData.current.precipitationMm} mm`}
-                </span>
-                <span className="text-[10px] text-stone-400 mt-0.5 block">
-                  {t('weather_forecast')}
                 </span>
               </div>
             </div>
 
             {/* 4. Wind Speed */}
-            <div className="premium-card rounded-3xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+            <div className="lg:pl-6 flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-700 flex items-center justify-center ring-1 ring-teal-600/15 flex-shrink-0">
+                <Wind className="w-4.5 h-4.5 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
                   {t('weather_wind')}
                 </span>
-                <div className="w-9 h-9 rounded-2xl bg-teal-500/[0.09] text-teal-700 flex items-center justify-center ring-1 ring-teal-600/15">
-                  <Wind className="w-4 h-4 stroke-[2.2]" />
-                </div>
-              </div>
-              <div>
-                <span className="text-2xl sm:text-3xl font-black text-stone-900 block tabular-nums">{weatherData.current.windSpeedKmh} km/h</span>
-                <span className={`text-xs font-bold mt-1 block ${
+                <span className="text-2xl font-black text-stone-900 block tabular-nums leading-tight mt-0.5">{weatherData.current.windSpeedKmh} km/h</span>
+                <span className={`text-[11px] font-bold block mt-0.5 ${
                   weatherData.current.windSpeedKmh < 15 ? 'text-emerald-700' : 'text-amber-700'
                 }`}>
                   {weatherData.current.windSpeedKmh < 15 
                     ? (lang === 'hi' ? '✓ शांत हवा' : lang === 'mr' ? '✓ शांत वारा' : 'Gentle Breeze') 
                     : (lang === 'hi' ? '⚠️ तेज हवा' : lang === 'mr' ? '⚠️ वेगात वारा' : 'Strong Wind')}
-                </span>
-                <span className="text-[10px] text-stone-400 mt-0.5 block">
-                  {lang === 'hi' ? `दिशा: ${weatherData.current.windDirectionDeg}°` : `Direction: ${weatherData.current.windDirectionDeg}°`}
                 </span>
               </div>
             </div>
@@ -605,20 +584,20 @@ export default function WeatherRisk() {
           </div>
 
           {/* ============================================================= */}
-          {/* 4. WEATHER AI AGRONOMIST CONSULTATION CHAT (INTERACTIVE)       */}
+          {/* 4. WEATHER AI AGRONOMIST CONSULTATION CHAT                    */}
           {/* ============================================================= */}
-          <div className="bg-white rounded-3xl p-5 sm:p-7 border border-emerald-200/90 shadow-sm space-y-4">
+          <div className="premium-card rounded-3xl p-5 sm:p-6 space-y-4">
             
             {/* Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-stone-900/[0.06]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white flex items-center justify-center shadow-md flex-shrink-0 border border-emerald-600/30">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-800 text-white flex items-center justify-center shadow-xs flex-shrink-0">
                   <Bot className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-stone-900 flex items-center gap-2">
                     <span>{getCommonLabel('askWeatherAi', lang)}</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-500/10 px-2 py-0.5 rounded-full">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                       <span>{t('weather_location')}</span>
                     </span>
@@ -629,20 +608,20 @@ export default function WeatherRisk() {
                 </div>
               </div>
 
-              <div className="px-3 py-1 rounded-xl bg-stone-50 text-stone-700 text-xs font-bold border border-stone-200 flex items-center gap-1.5 shadow-2xs">
+              <div className="text-stone-600 text-xs font-bold flex items-center gap-1.5">
                 <Sprout className="w-3.5 h-3.5 text-emerald-700" />
-                <span>{cropName} ({cropStage})</span>
+                <span>{cropName} · {cropStage}</span>
               </div>
             </div>
 
-            {/* Quick 1-Tap Question Suggestions */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            {/* Quick 1-Tap Question Suggestions (Clean Ghost Pills) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
               {weatherPills.map((pill, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleAskAI(pill.query)}
-                  className="px-3 py-1.5 rounded-full bg-stone-50 hover:bg-emerald-50 text-stone-800 hover:text-emerald-950 font-bold border border-stone-200 hover:border-emerald-300 whitespace-nowrap shadow-2xs transition-all active:scale-95"
+                  className="px-3 py-1.5 rounded-full bg-stone-100/80 hover:bg-emerald-50 text-stone-700 hover:text-emerald-950 font-bold whitespace-nowrap transition-all active:scale-95"
                 >
                   {pill.label}
                 </button>
@@ -652,7 +631,7 @@ export default function WeatherRisk() {
             {/* Multi-Turn Chat History Window */}
             <div 
               ref={chatScrollRef}
-              className="min-h-[220px] max-h-[300px] overflow-y-auto space-y-3 p-4 rounded-2xl bg-stone-50/60 border border-stone-200 text-xs shadow-inner"
+              className="min-h-[210px] max-h-[290px] overflow-y-auto space-y-3 p-4 rounded-2xl bg-[#f5f8f6] text-xs"
             >
               {chatHistory.map((msg, index) => (
                 <div
@@ -759,10 +738,10 @@ export default function WeatherRisk() {
           </div>
 
           {/* ============================================================= */}
-          {/* 5. 7-DAY AGRICULTURAL FORECAST TABLE                           */}
+          {/* 5. 7-DAY AGRICULTURAL FORECAST (OPEN HEADER + 7 CLEAN CARDS)  */}
           {/* ============================================================= */}
-          <div className="bg-white rounded-3xl p-5 sm:p-7 border border-stone-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+          <div className="space-y-4">
+            <div className="flex items-end justify-between pb-3 border-b border-emerald-900/10">
               <div>
                 <h3 className="text-base sm:text-lg font-black text-stone-900">
                   {t('weather_forecast')}
@@ -773,7 +752,7 @@ export default function WeatherRisk() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
               {forecastDays.map((dayName, i) => {
                 const dayForecast = weatherData.forecast[i];
                 const dayTemp = dayForecast?.maxTempC != null
@@ -786,20 +765,19 @@ export default function WeatherRisk() {
                 return (
                   <div
                     key={i}
-                    className={`p-3.5 rounded-2xl border text-center space-y-2 transition-all ${
+                    className={`p-3.5 rounded-2xl text-center space-y-2 transition-all ${
                       i === 0
-                        ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-600/20'
-                        : 'bg-stone-50/60 border-stone-200'
+                        ? 'bg-white ring-2 ring-emerald-700 shadow-[0_10px_24px_-8px_rgba(6,78,59,0.22)]'
+                        : 'premium-card'
                     }`}
                   >
-                    <div className="text-xs font-black text-stone-700">{dayName}</div>
-                    <div className="text-base font-black text-stone-900 tabular-nums">
+                    <div className={`text-xs font-black ${i === 0 ? 'text-emerald-800' : 'text-stone-700'}`}>{dayName}</div>
+                    <div className="text-lg font-black text-stone-900 tabular-nums">
                       {dayTemp}°C
                     </div>
-                    <div className="text-[10px] text-stone-500 font-bold">🌧️ {rainProb}%</div>
-                    <div className="text-[10px] text-stone-500 font-medium">💨 {dayWind} km/h</div>
-                    <div className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full inline-block ${
-                      isDaySafe ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                    <div className="text-[10.5px] text-stone-500 font-semibold">🌧️ {rainProb}% · 💨 {dayWind} km/h</div>
+                    <div className={`text-[10px] font-black uppercase tracking-wide ${
+                      isDaySafe ? 'text-emerald-700' : 'text-rose-700'
                     }`}>
                       {isDaySafe ? (lang === 'hi' ? '✓ सुरक्षित' : '✓ Safe') : (lang === 'hi' ? '⚠️ टालें' : '⚠️ Caution')}
                     </div>
