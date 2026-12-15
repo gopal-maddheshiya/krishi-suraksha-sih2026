@@ -170,7 +170,7 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
 
   const allFarms = [...getCustomFarms(), ...defaultFarms.filter(df => !getCustomFarms().some((cf: any) => cf.id === df.id))];
 
-  // Resolve Real Photo from Latest Scan or Active Crop (guaranteed valid local fallback)
+  // Resolve Real Photo from Latest Scan or Healthy Field Hero (guaranteed valid local fallback)
   const getCropFallbackImage = (cName: string) => {
     const cLower = cName.toLowerCase();
     if (cLower.includes('tomato') || cLower.includes('टमाटर') || cLower.includes('टोमॅटो')) return '/images/sample-tomato.jpg';
@@ -179,21 +179,6 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
     return '/images/sample-cotton.jpg';
   };
 
-  const fallbackCropImage = getCropFallbackImage(rawCropName);
-
-  const getRecentCropImage = () => {
-    const scanImg = recentScan?.images?.[0]?.storage_path;
-    if (scanImg && (scanImg.startsWith('data:') || scanImg.startsWith('/'))) {
-      return scanImg;
-    }
-    const obsImg = latestObservation?.images?.[0]?.storage_path;
-    if (obsImg && (obsImg.startsWith('data:') || obsImg.startsWith('/'))) {
-      return obsImg;
-    }
-    return fallbackCropImage;
-  };
-
-  const cropImageUrl = getRecentCropImage();
   const recentDiseaseName = recentScan?.diagnoses?.[0]?.disease_id || recentScan?.description?.split('-')?.[0]?.trim() || getCommonLabel('healthyCrop', lang);
 
   const hour = new Date().getHours();
@@ -240,6 +225,24 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
     statusTone = 'attention';
     StatusIcon = AlertTriangle;
   }
+
+  // Match visual photo to actual health state: use healthy field photo unless an active scan/alert exists
+  const isHealthyFieldView = statusTone === 'healthy' && !recentScan;
+  const fallbackCropImage = isHealthyFieldView ? '/images/hero-farmer.jpg' : getCropFallbackImage(rawCropName);
+
+  const getRecentCropImage = () => {
+    const scanImg = recentScan?.images?.[0]?.storage_path;
+    if (scanImg && (scanImg.startsWith('data:') || scanImg.startsWith('/'))) {
+      return scanImg;
+    }
+    const obsImg = latestObservation?.images?.[0]?.storage_path;
+    if (obsImg && (obsImg.startsWith('data:') || obsImg.startsWith('/'))) {
+      return obsImg;
+    }
+    return fallbackCropImage;
+  };
+
+  const cropImageUrl = getRecentCropImage();
 
   // 1-Tap Camera Scan Flow
   const handleTriggerCameraScan = () => {
@@ -721,9 +724,9 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
 
           </div>
 
-          {/* RIGHT: Crisp Visual Crop Card (Guaranteed image + clean telemetry) */}
+          {/* RIGHT: Crisp Visual Crop Card (Unboxed bottom scrim + matched health visual) */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl premium-bezel ring-1 ring-black/10 shadow-[0_22px_50px_-14px_rgba(6,78,59,0.28)] hover:shadow-[0_26px_56px_-14px_rgba(6,78,59,0.34)] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[340px] lg:min-h-[390px] group bg-stone-950">
+            <div className="rounded-3xl premium-bezel ring-1 ring-black/15 shadow-[0_22px_50px_-14px_rgba(6,78,59,0.28)] hover:shadow-[0_26px_56px_-14px_rgba(6,78,59,0.34)] transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[340px] lg:min-h-[400px] group bg-stone-950">
               
               {/* Real Farmland / Crop Photo with guaranteed fallback */}
               <img 
@@ -736,44 +739,53 @@ export default function Hero({ onNavigate, onOpenOnboarding }: HeroProps) {
                     imgEl.src = fallbackCropImage;
                   }
                 }}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                className={`absolute inset-0 w-full h-full object-cover ${isHealthyFieldView ? 'object-top' : 'object-center'} group-hover:scale-105 transition-transform duration-700`} 
               />
 
-              {/* Crisp Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-stone-950/40 pointer-events-none" />
+              {/* Top & Seamless Bottom Editorial Scrim */}
+              <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-stone-950/55 to-transparent pointer-events-none" />
+              <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-stone-950/95 via-stone-950/65 to-transparent pointer-events-none" />
 
-              {/* Top Row */}
+              {/* Top Badges */}
               <div className="flex items-center justify-between p-4 z-10">
-                <span className="text-[11px] font-bold text-white flex items-center gap-1.5 bg-stone-950/65 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+                <span className="text-[11px] font-bold text-white flex items-center gap-1.5 bg-stone-950/60 backdrop-blur-md px-3 py-1 rounded-full ring-1 ring-white/20">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{lang === 'hi' ? 'ICAR सत्यापित' : 'ICAR Verified'}</span>
                 </span>
 
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/65 backdrop-blur-md border border-white/15 text-[10.5px] font-bold text-emerald-300">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-md ring-1 ring-white/20 text-[10.5px] font-bold text-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>Bhuvan GIS</span>
                 </div>
               </div>
 
-              {/* Bottom Glassmorphic Telemetry Card */}
-              <div className="p-4 z-10">
-                <div className="p-4 rounded-2xl bg-stone-950/80 backdrop-blur-xl ring-1 ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-base font-black text-white tracking-tight truncate">
-                        {cropName} · {cropVariety}
-                      </h3>
-                      <div className="text-xs font-semibold text-emerald-300 flex items-center gap-1.5 mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
-                        <span className="truncate">{recentDiseaseName}</span>
-                      </div>
-                    </div>
+              {/* Clean Flush Telemetry Footer (No Inner Floating Box) */}
+              <div className="px-5 pb-5 pt-10 z-10">
+                <div className="min-w-0">
+                  <h3 className="text-lg font-black text-white tracking-tight truncate drop-shadow-sm">
+                    {cropName} · {cropVariety}
+                  </h3>
+                  <div className={`text-xs font-bold flex items-center gap-1.5 mt-0.5 ${
+                    statusTone === 'urgent'
+                      ? 'text-rose-300'
+                      : statusTone === 'attention'
+                      ? 'text-amber-300'
+                      : 'text-emerald-300'
+                  }`}>
+                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                      statusTone === 'urgent'
+                        ? 'bg-rose-400 animate-pulse'
+                        : statusTone === 'attention'
+                        ? 'bg-amber-400'
+                        : 'bg-emerald-400'
+                    }`} />
+                    <span className="truncate">{recentDiseaseName}</span>
                   </div>
+                </div>
 
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-stone-300 font-medium">
-                    <span>NDVI: <strong className="text-white">0.82</strong> ({lang === 'hi' ? 'स्वस्थ' : 'Optimal'})</span>
-                    <span>{lang === 'hi' ? 'मिट्टी नमी:' : 'Soil Moisture:'} <strong className="text-white">38%</strong></span>
-                  </div>
+                <div className="pt-2.5 mt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-stone-200 font-medium">
+                  <span>NDVI: <strong className="text-white">0.82</strong> ({lang === 'hi' ? 'स्वस्थ' : 'Optimal'})</span>
+                  <span>{lang === 'hi' ? 'मिट्टी नमी:' : 'Soil Moisture:'} <strong className="text-white">38%</strong></span>
                 </div>
               </div>
 
